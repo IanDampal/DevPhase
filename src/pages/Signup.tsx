@@ -37,7 +37,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout showBack compact>
+    <AuthLayout showBack>
       <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">Create an Account</h1>
       <p className="mt-1 text-center text-sm font-bold text-gold">Please enter your details!</p>
 
