@@ -1,13 +1,21 @@
 import { Link } from 'react-router-dom'
 import { BellIcon } from '@heroicons/react/24/solid'
 import { useNotifications } from '../context/notifications'
+import { useGuestPrompt } from '../context/guestPrompt'
 
 // The bell in the top corner of the customer pages. Opens Notifications and shows a dot when something is unread.
 export default function NotificationBell() {
   const { unreadCount } = useNotifications()
+  const { isGuest, openGuestPrompt } = useGuestPrompt()
   return (
     <Link
       to="/notifications"
+      onClick={(e) => {
+        if (isGuest) {
+          e.preventDefault()
+          openGuestPrompt()
+        }
+      }}
       aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
       className="relative p-1 text-navy"
     >

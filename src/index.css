@@ -1,14 +1,15 @@
+@import "@fontsource-variable/outfit";
 @import "tailwindcss";
- 
+
 @theme {
   --color-navy: #231f7a;
   --color-brand: #4a4a9c;
   --color-gold: #f2d600;
   --color-field: #e2e2e2;
+  --font-sans: "Outfit Variable", system-ui, sans-serif;
 }
- 
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Outfit Variable", system-ui, sans-serif;
 }
- 

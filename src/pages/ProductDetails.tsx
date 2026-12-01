@@ -5,6 +5,7 @@ import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import { getProduct } from '../api/products'
 import { useFavorites } from '../context/favorites'
+import { useGuestPrompt } from '../context/guestPrompt'
 import ImageCarousel from '../components/ImageCarousel'
 import type { Product } from '../types'
 
@@ -20,6 +21,7 @@ export default function ProductDetails() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { isFavorite, toggle } = useFavorites()
+  const { requireAccount } = useGuestPrompt()
   const wantedSize = params.get('size')
   const wantedColor = params.get('color')
 
@@ -98,7 +100,7 @@ export default function ProductDetails() {
         </button>
         <h1 className="absolute left-1/2 -translate-x-1/2 text-[11px] font-extrabold tracking-wide text-navy">ITEM DETAILS</h1>
         <button
-          onClick={() => toggle(variant)}
+          onClick={() => requireAccount(() => toggle(variant))}
           aria-label={fav ? 'Remove from favorites' : 'Add to favorites'}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-navy shadow"
         >
@@ -162,7 +164,7 @@ export default function ProductDetails() {
         )}
 
         <button
-          onClick={() => toggle(variant)}
+          onClick={() => requireAccount(() => toggle(variant))}
           className="mt-4 w-full rounded-full bg-navy py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-brand"
         >
           {fav ? 'Saved to Favorites ♥' : 'Add to Favorites ♡'}
