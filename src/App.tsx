@@ -19,6 +19,7 @@ import CustomerLayout from './components/CustomerLayout'
 import RequireAuth from './components/RequireAuth'
 import AuthProvider from './context/AuthProvider'
 import FavoritesProvider from './context/FavoritesProvider'
+import GuestPromptProvider from './context/GuestPromptProvider'
 
 // Temporary stand-in until each page is built.
 function Placeholder({ title }: { title: string }) {
@@ -31,6 +32,7 @@ export default function App() {
       <NotificationsProvider>
       <FavoritesProvider>
         <BrowserRouter>
+          <GuestPromptProvider>
           <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
@@ -58,6 +60,7 @@ export default function App() {
             <Route path="/pos" element={<Placeholder title="POS" />} />
             <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
           </Routes>
+          </GuestPromptProvider>
         </BrowserRouter>
       </FavoritesProvider>
       </NotificationsProvider>

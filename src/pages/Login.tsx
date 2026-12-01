@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login, type Role } from '../api/auth'
 import { useAuth } from '../context/auth'
 import AuthLayout from '../components/AuthLayout'
-import GoogleButton from '../components/GoogleButton'
 import PasswordInput from '../components/PasswordInput'
 
 const HOME_BY_ROLE: Record<Role, string> = {
@@ -85,14 +84,21 @@ export default function Login() {
         </div>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs font-bold text-gray-500">
+      <div className="my-4 flex items-center gap-3 text-xs font-bold text-gray-500">
         <span className="h-px flex-1 bg-gray-700" />
-        Or Login with
+        Or
         <span className="h-px flex-1 bg-gray-700" />
       </div>
 
+      {/* Guests can browse the catalog, hatchery and hostel without an account */}
       <div className="flex justify-center">
-        <GoogleButton label="Google" />
+        <button
+          type="button"
+          onClick={() => navigate('/catalog')}
+          className="w-52 rounded-md bg-gold py-2.5 text-xs font-extrabold tracking-wide text-navy transition hover:brightness-95"
+        >
+          CONTINUE AS GUEST
+        </button>
       </div>
 
       <p className="mt-6 text-center text-xs font-bold text-gray-500">
