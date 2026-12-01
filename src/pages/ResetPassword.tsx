@@ -35,13 +35,14 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthLayout showBack>
-      <div className="-mt-20 mb-4 flex justify-center">
+    <AuthLayout
+      showBack
+      icon={
         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 shadow-lg">
           <KeyIcon className="h-12 w-12 text-navy" />
         </div>
-      </div>
-
+      }
+    >
       <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">NEW PASSWORD</h1>
       <p className="mt-2 text-center text-sm font-bold text-gold">Choose a new password for your account</p>
 

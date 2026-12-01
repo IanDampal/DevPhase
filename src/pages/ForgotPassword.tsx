@@ -27,17 +27,17 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthLayout showBack>
-      {/* Envelope + lock icon */}
-      <div className="-mt-20 mb-4 flex justify-center">
+    <AuthLayout
+      showBack
+      icon={
         <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 shadow-lg">
           <EnvelopeIcon className="h-12 w-12 text-navy" />
           <span className="absolute bottom-5 right-4 flex h-6 w-6 items-center justify-center rounded-full bg-gray-100">
             <LockClosedIcon className="h-4 w-4 text-navy" />
           </span>
         </div>
-      </div>
-
+      }
+    >
       <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">
         FORGOT PASSWORD?
       </h1>
