@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -17,9 +18,14 @@ import Notifications from './pages/Notifications'
 import NotificationsProvider from './context/NotificationsProvider'
 import CustomerLayout from './components/CustomerLayout'
 import RequireAuth from './components/RequireAuth'
+import RequireRole from './components/RequireRole'
+import NotFound from './pages/NotFound'
 import AuthProvider from './context/AuthProvider'
 import FavoritesProvider from './context/FavoritesProvider'
 import GuestPromptProvider from './context/GuestPromptProvider'
+
+// Staff and admin pages are loaded only when someone opens them, so customers never download that code.
+const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'))
 
 // Temporary stand-in until each page is built.
 function Placeholder({ title }: { title: string }) {
@@ -33,6 +39,7 @@ export default function App() {
       <FavoritesProvider>
         <BrowserRouter>
           <GuestPromptProvider>
+          <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
@@ -57,9 +64,16 @@ export default function App() {
                 <Route path="/notifications" element={<Notifications />} />
               </Route>
             </Route>
-            <Route path="/pos" element={<Placeholder title="POS" />} />
-            <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
+            <Route path="/staff/login" element={<StaffLogin />} />
+            <Route element={<RequireRole roles={['staff', 'admin']} />}>
+              <Route path="/pos" element={<Placeholder title="POS" />} />
+            </Route>
+            <Route element={<RequireRole roles={['admin']} />}>
+              <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           </GuestPromptProvider>
         </BrowserRouter>
       </FavoritesProvider>

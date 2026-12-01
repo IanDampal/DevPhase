@@ -1,15 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { login, type Role } from '../api/auth'
+import { login } from '../api/auth'
 import { useAuth } from '../context/auth'
 import AuthLayout from '../components/AuthLayout'
 import PasswordInput from '../components/PasswordInput'
-
-const HOME_BY_ROLE: Record<Role, string> = {
-  customer: '/catalog',
-  staff: '/pos',
-  admin: '/dashboard',
-}
 
 export default function Login() {
   const navigate = useNavigate()
@@ -28,8 +22,11 @@ export default function Login() {
     setLoading(true)
     try {
       const user = await login(email, password)
+      if (user.role !== 'customer') {
+        throw new Error('Incorrect email or password.')
+      }
       signIn({ name: user.name, email, role: user.role })
-      navigate(HOME_BY_ROLE[user.role])
+      navigate('/catalog')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
     } finally {
