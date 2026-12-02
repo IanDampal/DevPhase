@@ -33,7 +33,7 @@ export default function StaffLogin() {
   const [loading, setLoading] = useState(false)
 
   // Already logged in: staff go to their home, a logged-in customer just sees "Page not found".
-  if (current) return current.role === 'customer' ? <NotFound /> : <Navigate to={current.role === 'admin' ? '/dashboard' : '/pos'} replace />
+  if (current) return current.role === 'customer' ? <NotFound /> : <Navigate to={current.role === 'admin' ? '/dashboard' : '/staff/dashboard'} replace />
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -45,7 +45,7 @@ export default function StaffLogin() {
         throw new Error('Incorrect email or password.')
       }
       signIn({ name: user.name, email, role: user.role })
-      navigate(user.role === 'admin' ? '/dashboard' : '/pos')
+      navigate(user.role === 'admin' ? '/dashboard' : '/staff/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
     } finally {

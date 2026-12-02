@@ -1,0 +1,150 @@
+import { useState, type FormEvent } from 'react'
+import { submitBooking } from '../../api/staffFacilities'
+import { spanCount } from '../../lib/availability'
+import { peso } from '../../lib/format'
+import { addDays, formatDMY } from '../../lib/staffFormat'
+import type { Booking, Facility, RateUnit, SimplePayment } from '../../types'
+import { DateField, Field, inputClass, labelClass, PaymentToggle, SelectBox } from './FormBits'
+
+const UNIT_WORD: Record<RateUnit, { plural: string; singular: string }> = {
+  night: { plural: 'Nights', singular: 'night' },
+  day: { plural: 'Days', singular: 'day' },
+  hour: { plural: 'Hours', singular: 'hour' },
+}
+
+interface BookingFormProps {
+  facility: Facility
+  checkIn: string // the date chosen on the calendar
+  onCheckInChange: (iso: string) => void
+  onSaved: (b: Booking) => void
+}
+
+const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+// "Log Booking Figure" form. Check-in follows the calendar; the quantity and fee fill themselves in from the dates and the facility's rate.
+export default function BookingForm({ facility, checkIn, onCheckInChange, onSaved }: BookingFormProps) {
+  const unit = facility.rateUnit
+  const word = UNIT_WORD[unit]
+  const year = new Date().getFullYear()
+
+  const [customer, setCustomer] = useState('')
+  const [roomPick, setRoomPick] = useState('')
+  const [outPick, setOutPick] = useState('')
+  const [hoursText, setHoursText] = useState('2')
+  const [feeEdit, setFeeEdit] = useState<{ key: string; text: string } | null>(null)
+  const [payment, setPayment] = useState<SimplePayment>('Cash')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [sending, setSending] = useState(false)
+
+  const room = facility.rooms.includes(roomPick) ? roomPick : facility.rooms[0]
+  const minOut = unit === 'night' ? addDays(checkIn, 1) : checkIn
+  const checkOut = unit === 'hour' ? checkIn : outPick >= minOut ? outPick : minOut
+  const qty = unit === 'hour' ? Math.floor(Number(hoursText)) || 0 : spanCount(unit, checkIn, checkOut)
+  const autoFee = qty * facility.rate
+  // a hand-typed fee only counts while the room, dates and quantity stay the same
+  const feeKey = `${room}|${checkIn}|${checkOut}|${qty}`
+  const feeText = feeEdit?.key === feeKey ? feeEdit.text : money(autoFee)
+  const fee = Number(feeText.replace(/,/g, ''))
+
+  function reset() {
+    setCustomer('')
+    setRoomPick('')
+    setOutPick('')
+    setHoursText('2')
+    setFeeEdit(null)
+    setPayment('Cash')
+    setError('')
+    setSuccess('')
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    if (!customer.trim()) return setError('Please enter the customer or organizer name.')
+    if (qty < 1) return setError(`Please enter how many ${word.plural.toLowerCase()}.`)
+    if (!Number.isFinite(fee) || fee <= 0) return setError('Please enter the total fee.')
+    setSending(true)
+    try {
+      const saved = await submitBooking({ facilityId: facility.id, room, customer, checkIn, checkOut, qty, fee, payment })
+      onSaved(saved)
+      setCustomer('')
+      setOutPick('')
+      setFeeEdit(null)
+      setSuccess(`Booking saved for ${saved.customer}: ${peso(saved.fee)}.`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the booking. Please try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Log booking figure">
+      <h2 className="text-lg font-extrabold text-navy">Log Booking Figure</h2>
+      <p className="text-[11px] font-medium text-gray-500">Record a facility or room booking and its payment.</p>
+
+      <div className="mt-4 space-y-3">
+        <Field label="Customer/Organizer Name" htmlFor="booking-customer">
+          <input id="booking-customer" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="e.g. Dr. Maria Santos" className={inputClass} />
+        </Field>
+
+        <Field label="Facility/Room" htmlFor="booking-room">
+          <SelectBox id="booking-room" value={room} onChange={(v) => setRoomPick(v)}>
+            {facility.rooms.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </SelectBox>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <DateField id="booking-in" label="Check-In Date" value={checkIn} min={`${year - 1}-01-01`} format={formatDMY} onChange={onCheckInChange} />
+          <DateField id="booking-out" label="Check-Out Date" value={checkOut} min={minOut} disabled={unit === 'hour'} alignRight format={formatDMY} onChange={setOutPick} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={`Quantity (${word.plural})`} htmlFor="booking-qty">
+            {unit === 'hour' ? (
+              <input id="booking-qty" type="number" min="1" step="1" inputMode="numeric" value={hoursText} onChange={(e) => setHoursText(e.target.value)} className={inputClass} />
+            ) : (
+              <input id="booking-qty" readOnly value={`${qty} ${qty === 1 ? word.singular : word.singular + 's'}`} className={inputClass} />
+            )}
+          </Field>
+          <Field label="Total Fee (₱)" htmlFor="booking-fee">
+            <input id="booking-fee" inputMode="decimal" value={feeText} onChange={(e) => setFeeEdit({ key: feeKey, text: e.target.value })} className={inputClass} />
+          </Field>
+        </div>
+
+        <div>
+          <p className={`${labelClass} mb-1`}>Payment Method</p>
+          <PaymentToggle value={payment} onChange={setPayment} />
+        </div>
+
+        <p className="text-[10px] font-medium text-gray-400">Booking figure only - no report will be generated.</p>
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-3 text-[11px] font-semibold text-red-600">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p role="status" className="mt-3 text-[11px] font-semibold text-emerald-700">
+          {success}
+        </p>
+      )}
+
+      <div className="mt-4 grid grid-cols-[1fr_2fr] gap-3">
+        <button type="button" onClick={reset} className="h-10 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 transition hover:bg-gray-50">
+          Clear
+        </button>
+        <button type="submit" disabled={sending} className="h-10 rounded-lg bg-navy text-xs font-bold text-white transition hover:bg-brand disabled:opacity-60">
+          {sending ? 'Saving...' : 'Save Booking Figure'}
+        </button>
+      </div>
+    </form>
+  )
+}

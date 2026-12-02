@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
@@ -26,6 +26,10 @@ import GuestPromptProvider from './context/GuestPromptProvider'
 
 // Staff and admin pages are loaded only when someone opens them, so customers never download that code.
 const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'))
+const StaffLayout = lazy(() => import('./components/staff/StaffLayout'))
+const StaffDashboard = lazy(() => import('./pages/staff/Dashboard'))
+const StaffForecast = lazy(() => import('./pages/staff/Forecast'))
+const StaffTransaction = lazy(() => import('./pages/staff/Transaction'))
 
 // Temporary stand-in until each page is built.
 function Placeholder({ title }: { title: string }) {
@@ -66,7 +70,16 @@ export default function App() {
             </Route>
             <Route path="/staff/login" element={<StaffLogin />} />
             <Route element={<RequireRole roles={['staff', 'admin']} />}>
-              <Route path="/pos" element={<Placeholder title="POS" />} />
+              <Route element={<StaffLayout />}>
+                <Route path="/staff/dashboard" element={<StaffDashboard />} />
+                <Route path="/staff/forecast" element={<StaffForecast />} />
+                <Route path="/staff/transaction" element={<StaffTransaction />} />
+                <Route path="/staff/inventory" element={<Placeholder title="Inventory" />} />
+                <Route path="/staff/history" element={<Placeholder title="History" />} />
+                <Route path="/staff/customer" element={<Placeholder title="Customer" />} />
+                <Route path="/staff/reports" element={<Placeholder title="Reports" />} />
+              </Route>
+              <Route path="/pos" element={<Navigate to="/staff/dashboard" replace />} />
             </Route>
             <Route element={<RequireRole roles={['admin']} />}>
               <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
