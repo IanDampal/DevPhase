@@ -34,6 +34,15 @@ const StaffInventory = lazy(() => import('./pages/staff/Inventory'))
 const StaffHistory = lazy(() => import('./pages/staff/History'))
 const StaffAccount = lazy(() => import('./pages/staff/Account'))
 const StaffReports = lazy(() => import('./pages/staff/Reports'))
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'))
+const AdminAnalytics = lazy(() => import('./pages/admin/Analytics'))
+const AdminInventory = lazy(() => import('./pages/admin/Inventory'))
+const AdminForecast = lazy(() => import('./pages/admin/Forecast'))
+const AdminStaffAccounts = lazy(() => import('./pages/admin/StaffAccounts'))
+const AdminReports = lazy(() => import('./pages/admin/Reports'))
+const AdminAuditLog = lazy(() => import('./pages/admin/AuditLog'))
+const AdminCustomers = lazy(() => import('./pages/admin/Customers'))
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
 const StaffCustomer = lazy(() => import('./pages/staff/Customer'))
 const StaffCustomerHistory = lazy(() => import('./pages/staff/CustomerHistory'))
 
@@ -90,7 +99,16 @@ export default function App() {
               <Route path="/pos" element={<Navigate to="/staff/dashboard" replace />} />
             </Route>
             <Route element={<RequireRole roles={['admin']} />}>
-              <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
+              <Route element={<AdminLayout />}>
+                <Route path="/dashboard" element={<AdminDashboard />} />
+                <Route path="/analytics" element={<AdminAnalytics />} />
+                <Route path="/inventory" element={<AdminInventory />} />
+                <Route path="/forecast" element={<AdminForecast />} />
+                <Route path="/staff-accounts" element={<AdminStaffAccounts />} />
+                <Route path="/reports" element={<AdminReports />} />
+                <Route path="/audit-logs" element={<AdminAuditLog />} />
+                <Route path="/customers" element={<AdminCustomers />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

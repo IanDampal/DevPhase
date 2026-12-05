@@ -487,6 +487,8 @@ export interface AnnouncementInput {
 }
 
 // ---- Transaction history (staff) ----
+// 'Billed' (statement issued, not paid yet) and 'Unpaid' (dormitory) are shown in History but are not collected money.
+export type HistoryPayment = PaymentMethod | 'Billed' | 'Unpaid'
 export type HistoryKind = 'receipt' | 'record' // receipt = a sale with a receipt / statement, record = a logged figure
 
 export interface HistoryLine {
@@ -503,7 +505,7 @@ export interface HistoryTransaction {
   unitName: string // shown in the table, e.g. "Panika Hub"
   details: string // "Varsity Jacket / Multicolor L"
   customer: string
-  payment: PaymentMethod
+  payment: HistoryPayment
   amount: number
   staff: string
   kind: HistoryKind
@@ -537,6 +539,7 @@ export interface StaffCustomer {
   mobile: string
   status: 'Active' | 'Inactive'
   registeredAt: string // YYYY-MM-DD
+  verification?: AccountVerification // missing = Registered
   // worked out from the purchases, not stored:
   igpUnit: CustomerUnit | '' // the unit they buy from most
   purchases: number
@@ -595,4 +598,239 @@ export interface CollectionRow {
 export interface LoginActivity {
   at: string // "YYYY-MM-DDTHH:mm"
   current: boolean // true for the session being used right now
+}
+
+// ---- Admin executive dashboard ----
+export interface MaintenanceItem {
+  id: number
+  unitId: string // hostel, avr...
+  label: string // "Hostel Room 102"
+  note: string // "Scheduled Maintenance"
+}
+
+export interface MonthlyRevenue {
+  key: string // "2026-11"
+  label: string // "Nov"
+  eesu: number
+  fmu: number
+}
+
+export type UpdateTone = 'red' | 'orange' | 'yellow' | 'green'
+
+export interface OperationalUpdate {
+  id: string
+  title: string
+  chip: string
+  tone: UpdateTone
+  note?: string // "5 left"
+  to: string // page the update opens
+}
+
+export interface ExecutiveDashboard {
+  monthLabel: string // "November 2026"
+  partial: boolean // true when the month is still running
+  revenue: number
+  revenueChange: number // % compared with the same part of last month
+  transactions: number
+  alerts: { total: number; lowStock: number; maintenance: number }
+  couponQualified: number
+  monthly: MonthlyRevenue[] // 6 months ending with the chosen month
+  updates: OperationalUpdate[]
+}
+
+// ---- Admin analytics ----
+export type AnalyticsScope = 'all' | 'eesu' | 'fmu'
+export type AnalyticsGrain = 'daily' | 'weekly' | 'monthly'
+
+export interface AnalyticsSeries {
+  key: string
+  name: string
+}
+
+export interface AnalyticsPayment {
+  method: 'Cash' | 'GCash' | 'Salary Deduction'
+  amount: number
+  share: number // %
+}
+
+export interface AnalyticsUnitRow {
+  id: string
+  name: string // "EESU (Panika-Hub)"
+  revenue: number
+  transactions: number
+  average: number
+  share: number // % of the shown total
+}
+
+export interface AnalyticsReport {
+  monthLabel: string // "December 2026"
+  partial: boolean
+  revenue: number
+  revenueChange: number
+  average: number
+  averageChange: number
+  transactions: number
+  peak: { label: string; share: number } | null
+  top: { name: string; revenue: number; share: number } | null
+  series: AnalyticsSeries[]
+  trend: Array<Record<string, number | string>> // { label, <series key>: amount }
+  trendNote: string // "Weekly consolidated revenue · December 2026"
+  payments: AnalyticsPayment[]
+  units: AnalyticsUnitRow[]
+}
+
+// ---- Admin inventory ----
+export type StockLevel = 'healthy' | 'low' | 'out' | 'overstock'
+
+export interface AdminInventoryItem {
+  id: string // "p-12" (Panika variant) or "h-3" (hatchery item)
+  name: string
+  sku: string
+  unitId: 'panika' | 'hatchery'
+  unitLabel: string // "Panika-Hub" | "Hatchery"
+  onHand: number
+  onHandText: string // "2 pieces", "1 kg"
+  reorderText: string // "10 pieces" or "N/A"
+  restockText: string // "+8 pieces", "N/A" or "—"
+  level: StockLevel
+  value: number // on hand x price
+}
+
+export interface SeasonGroup {
+  name: string // "Enrollment"
+  actual: number
+  forecast: number
+}
+
+export interface AdminInventoryData {
+  items: AdminInventoryItem[]
+  season: string // "2027-2028"
+  seasonGroups: SeasonGroup[]
+  restockUnits: number // units to prepare for the next restock cycle
+  restockDemandPct: number
+  forecastAccuracy: number // %
+}
+
+// ---- Admin forecast ----
+export type ForecastScope = 'all' | 'eesu' | 'fmu'
+export type ForecastStatus = 'critical' | 'prep' | 'sufficient'
+
+export interface AdminForecastRow {
+  id: string
+  name: string
+  unitId: string // enterprise id ("panika", "hatchery") or facility id ("hostel", "avr"...)
+  unitLabel: string // "Panika Hub", "Hatchery", "Hostel"
+  scope: 'eesu' | 'fmu'
+  stockText: string // "3 sets", "9 available"
+  demandText: string // "80 units"
+  restockText: string // "Order +80 sets", "Prep +3 rooms" or "No restock needed"
+  restockQty: number // units to order (0 for facilities and sufficient items)
+  orderBy: string // "Dec 10" or ""
+  status: ForecastStatus
+  severity: number // 0 = most urgent, used for sorting
+}
+
+export interface AdminForecastData {
+  seasonName: string // "2nd Sem Enrollment & Intramurals"
+  seasonRange: string // "Dec 2026 – Feb 2027"
+  rows: AdminForecastRow[]
+  peak: { name: string; pct: number } | null
+  facilityBookedPct: number
+}
+
+// ---- Admin staff accounts ----
+export type StaffAccountRole = 'Director' | 'Unit Manager' | 'Staff'
+export type StaffAccountStatus = 'Active' | 'Inactive'
+
+export interface StaffAccount {
+  id: number
+  name: string
+  email: string
+  role: StaffAccountRole
+  area: string // assigned unit, e.g. "Panika-Hub"
+  status: StaffAccountStatus
+  lastLogin: string // "YYYY-MM-DDTHH:mm", "" when the person never signed in
+}
+
+export interface StaffAccountInput {
+  name: string
+  email: string
+  role: StaffAccountRole
+  area: string
+  status: StaffAccountStatus
+}
+
+// ---- Admin reports ----
+export interface ReportUnitRow {
+  id: string
+  name: string // "Panika-Hub"
+  group: 'EESU' | 'FMU'
+  transactions: number
+  revenue: number // collected money this month
+  expenses: number // operating costs this month
+  prevRevenue: number // same days of last month
+  prevTransactions: number
+  payments: Record<'Cash' | 'GCash' | 'Salary Deduction', number>
+  day: { turnover: number; transactions: number; uncollected: number; hasSales: boolean; allCollected: boolean }
+}
+
+export interface ConsolidatedReport {
+  monthLabel: string // "December 2026"
+  dayLabel: string // "December 5, 2026": the day shown in the daily turnover summary
+  units: ReportUnitRow[]
+}
+
+// ---- Admin audit log ----
+export type AuditAction = 'Created' | 'Updated' | 'Deleted' | 'Exported' | 'Signed in'
+export type AuditRole = 'Admin' | 'Director' | 'Manager' | 'Staff'
+
+export interface AuditEntry {
+  id: string
+  at: string // "YYYY-MM-DDTHH:mm"
+  user: string // "Maria Santos"
+  username: string // "m.santos"
+  role: AuditRole
+  action: AuditAction
+  module: string // Inventory, Transactions, Reports, Bookings, Staff Accounts, Authentication...
+  recordId: string // "INV-2026-0842"
+  details: string
+}
+
+// ---- Customer accounts (admin) ----
+export type AccountVerification = 'Registered' | 'Pending'
+
+export interface AdminAccountRow {
+  id: string // ACC-001248
+  name: string
+  email: string
+  type: CustomerType
+  verification: AccountVerification
+  orders: number
+  registeredAt: string // YYYY-MM-DD
+  yearSpent: number // spend in the current year
+  qualified: boolean // reached the yearly coupon threshold
+  claimed: boolean // yearly coupon already claimed
+}
+
+export interface AdminAccountOrder {
+  id: string
+  title: string
+  unit: string
+  at: string
+  amount: number
+}
+
+export interface AdminAccountProfile {
+  account: AdminAccountRow
+  year: number
+  threshold: number
+  orders: AdminAccountOrder[] // newest first
+  totalOrders: number
+}
+
+export interface AdminAccountUpdate {
+  name: string
+  email: string
+  type: CustomerType
+  claimed: boolean
 }

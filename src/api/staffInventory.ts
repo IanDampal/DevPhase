@@ -1,20 +1,19 @@
 // MOCK inventory API. Later, replace the bodies with fetch() calls to your Express API.
 import { stockAfter } from '../lib/inventory'
-import { mockInventory } from '../mocks/inventory'
+import { db, logEvent, save } from '../mocks/staffDb'
 import type { InventoryVariant, NewProductInput, StockAdjustInput } from '../types'
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))
 
-// The mock keeps changes here while the page is open. The real backend keeps them in the database.
-const store: InventoryVariant[] = mockInventory.map((x) => ({ ...x }))
-let counter = 1000
+// The shared mock database (mocks/staffDb.ts) keeps the products. The real backend keeps them in the database.
+const store = () => db().inventory
 
 const CATEGORY_FOR_HUB: Record<string, string> = { panika: 'Merchandise' } // hatchery items live in api/staffHatchery.ts
 
 // Later: GET /api/staff/inventory?hub=panika
 export async function getInventory(hubId: string): Promise<InventoryVariant[]> {
   await delay(250)
-  return store.filter((x) => x.hubId === hubId).map((x) => ({ ...x }))
+  return store().filter((x) => x.hubId === hubId).map((x) => ({ ...x }))
 }
 
 // Later: POST /api/staff/inventory (multipart form, so the photo is uploaded as a file)
@@ -23,12 +22,11 @@ export async function createProduct(input: NewProductInput): Promise<InventoryVa
   const sku = input.sku.trim().toUpperCase()
   if (!input.name.trim()) throw new Error('Please enter the product name.')
   if (!sku) throw new Error('Please enter a SKU code.')
-  if (store.some((x) => x.sku === sku)) throw new Error(`The SKU "${sku}" is already used by another product.`)
+  if (store().some((x) => x.sku === sku)) throw new Error(`The SKU "${sku}" is already used by another product.`)
   if (!(input.stock >= 0) || !(input.reorderPoint >= 0)) throw new Error('Stock and reorder point cannot be negative.')
   if (!(input.price >= 0)) throw new Error('Please enter a valid unit price.')
-  counter += 1
   const created: InventoryVariant = {
-    id: counter,
+    id: Math.max(0, ...store().map((x) => x.id)) + 1,
     hubId: input.hubId,
     name: input.name.trim(),
     color: input.color.trim(),
@@ -40,22 +38,27 @@ export async function createProduct(input: NewProductInput): Promise<InventoryVa
     price: input.price,
     image: input.image,
   }
-  store.push(created)
+  store().push(created)
+  save()
+  logEvent({ action: 'Created', module: 'Inventory', recordId: sku, details: `New product added · ${created.name}${created.color ? ` (${created.color})` : ''}` })
   return { ...created }
 }
 
 // Later: POST /api/staff/inventory/:id/adjust. The backend also writes a stock movement record (who, when, why).
 export async function adjustStock(input: StockAdjustInput): Promise<InventoryVariant> {
   await delay(450)
-  const item = store.find((x) => x.id === input.variantId)
+  const item = store().find((x) => x.id === input.variantId)
   if (!item) throw new Error('That product no longer exists.')
   if (input.type !== 'set' && !(input.qty >= 1)) throw new Error('Quantity must be at least 1.')
   const next = stockAfter(item.stock, input.type, input.qty)
   if (next === null) throw new Error(`Only ${item.stock} in stock, so you cannot remove ${input.qty}.`)
   if (!(input.reorderPoint >= 0)) throw new Error('Reorder point cannot be negative.')
   if (!(input.price >= 0)) throw new Error('Please enter a valid unit price.')
+  const before = item.stock
   item.stock = next
   item.reorderPoint = input.reorderPoint
   item.price = input.price
+  save()
+  logEvent({ action: 'Updated', module: 'Inventory', recordId: item.sku, details: `${item.name}${item.color || item.size ? ` (${[item.color, item.size].filter(Boolean).join(', ')})` : ''} stock adjusted: ${before} → ${next} pieces` })
   return { ...item }
 }

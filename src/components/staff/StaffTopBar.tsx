@@ -25,10 +25,12 @@ interface StaffTopBarProps {
   // Give these to control the search box from the page (for example to filter a list).
   search?: string
   onSearchChange?: (value: string) => void
+  // Text to show in place of the clock (for example the current season on the forecast page).
+  pill?: string
 }
 
 // Search box, date range (or clock), notifications and log out.
-export default function StaffTopBar({ range, onRangeChange, search: searchProp, onSearchChange }: StaffTopBarProps) {
+export default function StaffTopBar({ range, onRangeChange, search: searchProp, onSearchChange, pill }: StaffTopBarProps) {
   const navigate = useNavigate()
   const { signOut } = useAuth()
   const [ownSearch, setOwnSearch] = useState('')
@@ -89,6 +91,8 @@ export default function StaffTopBar({ range, onRangeChange, search: searchProp, 
           </div>
         )}
       </div>
+      ) : pill ? (
+        <span className="rounded-md bg-white px-3 py-2 text-[10px] font-bold text-gray-700 shadow-sm">{pill}</span>
       ) : (
         <ClockPill />
       )}

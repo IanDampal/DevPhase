@@ -1,6 +1,8 @@
-// MOCK. Saving the profile and changing the password reuse api/Account.ts (the same endpoints serve every role).
+// MOCK. Saving the profile and changing the password reuse api/account.ts (the same endpoints serve every role).
+export { changePassword, updateProfile } from './Account'
 import { toISO } from '../lib/dateRange'
 import { addDays } from '../lib/staffFormat'
+import { resetDb, setActor } from '../mocks/staffDb'
 import type { LoginActivity } from '../types'
 
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms))
@@ -16,4 +18,13 @@ export async function getLoginActivity(): Promise<LoginActivity[]> {
     { at: `${addDays(today, -1)}T08:15`, current: false },
     { at: `${addDays(today, -2)}T08:30`, current: false },
   ]
+}
+
+// Which staff name new transactions are saved under (the real backend takes it from the sign-in session).
+export const setStaffActor = setActor
+
+// Puts all the sample data back (sales, stock, customers...). Only the mock database has this.
+export async function resetDemoData(): Promise<void> {
+  await delay(200)
+  resetDb()
 }
