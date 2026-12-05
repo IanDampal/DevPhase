@@ -102,7 +102,7 @@ export default function FmuTransaction() {
           </div>
 
           {facility ? (
-            <div className="grid items-start gap-4 pt-1 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="grid items-start gap-4 pt-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <AvailabilityCalendar facility={facility} bookings={bookings} selected={selected} view={view} onSelect={selectDate} onViewChange={setView} />
               <BookingForm
                 key={facility.id}

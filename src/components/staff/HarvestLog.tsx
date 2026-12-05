@@ -93,7 +93,7 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
   const unitOptions = Array.from(new Set([...UNITS, unit]))
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Log harvest sale figure">
         <h2 className="text-lg font-extrabold text-navy">Log Harvest Sale Figure</h2>
         <p className="text-[11px] font-medium text-gray-500">Record a {enterprise.name.toLowerCase()} sale and its payment.</p>

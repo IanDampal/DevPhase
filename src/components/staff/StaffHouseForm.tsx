@@ -52,7 +52,7 @@ export default function StaffHouseForm({ unit }: { unit: LodgingUnit }) {
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <form id="sh-form" onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Log staff house deduction">
         <CardHeader title="Log Staff House Deduction" subtitle="Enter the employee and staff house rental details." />
         <div className="mt-4 space-y-3">

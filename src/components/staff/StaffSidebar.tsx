@@ -63,14 +63,22 @@ export default function StaffSidebar() {
         ))}
       </nav>
 
-      <div className="mt-auto flex items-center justify-center gap-2.5 px-3 lg:justify-start lg:px-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-navy">
-          {initials}
-        </span>
-        <span className="hidden min-w-0 text-xs leading-tight lg:block">
-          <span className="block truncate font-bold">{user?.name}</span>
-          <span className="block text-[10px] font-medium text-white/70">EDRMO {user?.role === 'admin' ? 'Admin' : 'Staff'}</span>
-        </span>
+      <div className="mt-auto px-2 lg:px-3">
+        <NavLink
+          to="/staff/account"
+          aria-label="Account and profile settings"
+          className={({ isActive }) => `flex items-center justify-center gap-2.5 rounded-full p-1.5 transition lg:justify-start ${isActive ? 'bg-white text-navy' : 'hover:bg-white/10'}`}
+        >
+          {({ isActive }) => (
+            <>
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${isActive ? 'bg-[#eef0fa] text-navy' : 'bg-white text-navy'}`}>{initials}</span>
+              <span className="hidden min-w-0 text-xs leading-tight lg:block">
+                <span className="block truncate font-bold">{user?.name}</span>
+                <span className={`block text-[10px] font-medium ${isActive ? 'text-gray-500' : 'text-white/70'}`}>EDRMO {user?.role === 'admin' ? 'Admin' : 'Staff'}</span>
+              </span>
+            </>
+          )}
+        </NavLink>
       </div>
     </aside>
   )

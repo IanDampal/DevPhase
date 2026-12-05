@@ -79,7 +79,7 @@ export default function VendorBillingForm({ unit }: { unit: LodgingUnit }) {
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <style>{PRINT_CSS}</style>
       <form id="vendor-form" onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Record vendor billing">
         <CardHeader title="Record Vendor Billing" subtitle="Enter the vendor details and monthly stall charges." />

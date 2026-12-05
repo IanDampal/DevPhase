@@ -10,14 +10,17 @@ const LOW_STOCK_AT = 5 // this many or fewer left = "low", and the request start
 
 interface RestockRequestModalProps {
   item: RestockItem
+  choices?: RestockItem[] // give a list to let the person pick which item to request
   onClose: () => void
   onSubmitted: (itemId: number) => void
 }
 
 // Pop up form for asking for more stock of one item.
-export default function RestockRequestModal({ item, onClose, onSubmitted }: RestockRequestModalProps) {
-  const [quantity, setQuantity] = useState(String(item.suggestedQty))
-  const [priority, setPriority] = useState<RestockRequestInput['priority']>(item.stock <= LOW_STOCK_AT ? 'Urgent' : 'Normal')
+export default function RestockRequestModal({ item: initial, choices, onClose, onSubmitted }: RestockRequestModalProps) {
+  const [selectedId, setSelectedId] = useState(initial.id)
+  const item = choices?.find((c) => c.id === selectedId) ?? initial
+  const [quantity, setQuantity] = useState(String(initial.suggestedQty))
+  const [priority, setPriority] = useState<RestockRequestInput['priority']>(initial.stock <= LOW_STOCK_AT ? 'Urgent' : 'Normal')
   const [deliveryDate, setDeliveryDate] = useState('')
   const [remarks, setRemarks] = useState('')
   const [calendarOpen, setCalendarOpen] = useState(false)
@@ -77,6 +80,29 @@ export default function RestockRequestModal({ item, onClose, onSubmitted }: Rest
           Request Stock Replenishment
         </h2>
         <p className="text-xs font-medium text-gray-500">Create a restock request for your university storefront.</p>
+
+        {choices && choices.length > 1 && (
+          <label className="mt-4 block text-xs font-extrabold text-gray-800">
+            Product
+            <select
+              value={selectedId}
+              onChange={(e) => {
+                const next = choices.find((c) => c.id === Number(e.target.value))
+                if (!next) return
+                setSelectedId(next.id)
+                setQuantity(String(next.suggestedQty))
+                setPriority(next.stock <= LOW_STOCK_AT ? 'Urgent' : 'Normal')
+              }}
+              className="mt-1.5 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-brand"
+            >
+              {choices.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.subtitle} ({c.stock} left)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         {/* the item being restocked */}
         <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#eef0fa] p-3">

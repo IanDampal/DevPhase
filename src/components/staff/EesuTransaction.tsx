@@ -149,7 +149,7 @@ export default function EesuTransaction({ search }: { search: string }) {
           <HarvestLog key={active.id} enterprise={active} />
         </div>
       ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-[1fr_380px]">
+        <div className="grid items-start gap-4 lg:grid-cols-[1fr_380px]">
           <section>
             {tabs}
 
@@ -173,7 +173,7 @@ export default function EesuTransaction({ search }: { search: string }) {
             </div>
           </section>
 
-          <div className="xl:sticky xl:top-6">
+          <div className="lg:sticky lg:top-6">
             <TransactionPanel
               lines={lines}
               checkout={checkout}

@@ -30,6 +30,12 @@ const StaffLayout = lazy(() => import('./components/staff/StaffLayout'))
 const StaffDashboard = lazy(() => import('./pages/staff/Dashboard'))
 const StaffForecast = lazy(() => import('./pages/staff/Forecast'))
 const StaffTransaction = lazy(() => import('./pages/staff/Transaction'))
+const StaffInventory = lazy(() => import('./pages/staff/Inventory'))
+const StaffHistory = lazy(() => import('./pages/staff/History'))
+const StaffAccount = lazy(() => import('./pages/staff/Account'))
+const StaffReports = lazy(() => import('./pages/staff/Reports'))
+const StaffCustomer = lazy(() => import('./pages/staff/Customer'))
+const StaffCustomerHistory = lazy(() => import('./pages/staff/CustomerHistory'))
 
 // Temporary stand-in until each page is built.
 function Placeholder({ title }: { title: string }) {
@@ -74,10 +80,12 @@ export default function App() {
                 <Route path="/staff/dashboard" element={<StaffDashboard />} />
                 <Route path="/staff/forecast" element={<StaffForecast />} />
                 <Route path="/staff/transaction" element={<StaffTransaction />} />
-                <Route path="/staff/inventory" element={<Placeholder title="Inventory" />} />
-                <Route path="/staff/history" element={<Placeholder title="History" />} />
-                <Route path="/staff/customer" element={<Placeholder title="Customer" />} />
-                <Route path="/staff/reports" element={<Placeholder title="Reports" />} />
+                <Route path="/staff/inventory" element={<StaffInventory />} />
+                <Route path="/staff/history" element={<StaffHistory />} />
+                <Route path="/staff/customer" element={<StaffCustomer />} />
+                <Route path="/staff/customer/:id" element={<StaffCustomerHistory />} />
+                <Route path="/staff/reports" element={<StaffReports />} />
+                <Route path="/staff/account" element={<StaffAccount />} />
               </Route>
               <Route path="/pos" element={<Navigate to="/staff/dashboard" replace />} />
             </Route>

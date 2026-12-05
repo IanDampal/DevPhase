@@ -59,7 +59,7 @@ export default function DormitoryForm({ unit }: { unit: LodgingUnit }) {
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <form id="dorm-form" onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Record dormitory figure">
         <CardHeader title="Record Dormitory Figure" subtitle="Enter the student's rental and bedspace details." />
         <div className="mt-4 space-y-3">

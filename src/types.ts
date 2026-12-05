@@ -402,3 +402,197 @@ export interface LodgingResult {
   total: number
   reference?: string // statement number for vendor billing
 }
+
+// ---- Inventory (staff) ----
+export type InventoryStatus = 'in' | 'low' | 'out'
+
+// One sellable variant (a size / color of a product). It is one row in the inventory table.
+export interface InventoryVariant {
+  id: number
+  hubId: string // the enterprise it belongs to, e.g. "panika"
+  name: string
+  color: string // "" when the product has no color / variant name
+  sku: string
+  size?: string
+  category: string
+  stock: number
+  reorderPoint: number // "low stock" at or below this many units
+  price: number
+  image?: string
+}
+
+export interface NewProductInput {
+  hubId: string
+  name: string
+  color: string
+  sku: string
+  size?: string
+  stock: number
+  reorderPoint: number
+  price: number
+  image?: string // data URL of the uploaded photo (the real backend would store the uploaded file instead)
+}
+
+export type AdjustType = 'in' | 'out' | 'set'
+
+export interface StockAdjustInput {
+  variantId: number
+  type: AdjustType // in = add units, out = remove units (sold / damaged), set = replace with an exact count
+  qty: number
+  reorderPoint: number
+  price: number
+  reason: string
+}
+
+// ---- Hatchery inventory (staff) ----
+export type HatcheryUnit = 'kg' | 'Tray' | 'Bag'
+export type HatcheryStatus = 'available' | 'limited' | 'sold-out'
+
+export interface HatcheryItem {
+  id: number
+  name: string
+  code: string // batch / item code, e.g. "FT-261-01"
+  category: string // Fresh Harvest, Fingerlings, Eggs or Feeds
+  unit: HatcheryUnit
+  stock: number // units available to sell
+  price: number
+  limitedAt: number // "Limited" at or below this many units
+}
+
+export interface NewHatcheryItemInput {
+  name: string
+  code: string
+  category: string
+  unit: HatcheryUnit
+  stock: number
+  price: number
+}
+
+export interface HarvestAnnouncement {
+  id: number
+  itemId: number
+  itemName: string
+  date: string // scheduled harvest date, "YYYY-MM-DD"
+  yieldQty: number
+  yieldUnit: HatcheryUnit
+  note: string
+}
+
+export interface AnnouncementInput {
+  itemId: number
+  date: string
+  yieldQty: number
+  yieldUnit: HatcheryUnit
+  note: string
+}
+
+// ---- Transaction history (staff) ----
+export type HistoryKind = 'receipt' | 'record' // receipt = a sale with a receipt / statement, record = a logged figure
+
+export interface HistoryLine {
+  label: string // e.g. "Varsity Jacket"
+  sub: string // e.g. "Multicolor · L · ×1"
+  amount: number
+}
+
+export interface HistoryTransaction {
+  id: string // R-0038 for receipts, H-2612-05 for hatchery harvest logs
+  at: string // "YYYY-MM-DDTHH:mm" (local time)
+  group: 'EESU' | 'FMU'
+  unitId: string // panika, hatchery, hostel, staff-house, dormitory, vendors...
+  unitName: string // shown in the table, e.g. "Panika Hub"
+  details: string // "Varsity Jacket / Multicolor L"
+  customer: string
+  payment: PaymentMethod
+  amount: number
+  staff: string
+  kind: HistoryKind
+  statusLabel: string // Paid, Recorded, Queued...
+  statusTone: 'green' | 'amber'
+  breakdownTitle: string // "Items purchased", "Harvest breakdown"...
+  lines: HistoryLine[]
+  discount: number
+  reference?: string // GCash reference number or charge invoice number
+}
+
+export interface HistoryUnit {
+  group: 'EESU' | 'FMU'
+  id: string
+  name: string // full name, used in the table
+  label: string // short name, used in the dropdown
+  section?: string // FMU units are grouped by section (PVMS / CLRSS)
+}
+
+// ---- Customer directory (staff) ----
+export type CustomerType = 'Student' | 'University Employee' | 'External / Vendor'
+export type CustomerUnit = 'Panika' | 'Hatchery' | 'Hostel' | 'Dormitory' | 'Staff House' | 'Vendors'
+export type PurchaseTag = 'Purchase' | 'Coupon event' | 'Award'
+
+export interface StaffCustomer {
+  id: string // CUS-001248
+  name: string
+  type: CustomerType
+  idNumber: string // student or employee ID
+  email: string
+  mobile: string
+  status: 'Active' | 'Inactive'
+  registeredAt: string // YYYY-MM-DD
+  // worked out from the purchases, not stored:
+  igpUnit: CustomerUnit | '' // the unit they buy from most
+  purchases: number
+  lastPurchase: string // "YYYY-MM-DDTHH:mm" or ''
+  totalSpent: number
+}
+
+export interface CustomerPurchase {
+  id: string // TXN-008642
+  at: string // "YYYY-MM-DDTHH:mm"
+  unit: CustomerUnit
+  items: string
+  qty: number
+  payment: PaymentMethod
+  amount: number
+  tag: PurchaseTag
+}
+
+export interface NewCustomerInput {
+  name: string
+  type: CustomerType
+  idNumber: string
+  email: string
+  mobile: string
+}
+
+export interface CustomerProfile {
+  customer: StaffCustomer
+  purchases: CustomerPurchase[] // newest first
+  redeemedYears: number[] // years whose yearly coupon was already redeemed
+}
+
+export interface CustomerStats {
+  registered: number
+  newRecently: number
+  active: number
+  purchases: number
+  spend: number
+}
+
+// ---- Reports (staff) ----
+export type ReportKind = 'daily' | 'monthly' | 'quarterly'
+
+export interface CollectionRow {
+  unitId: string
+  unitName: string
+  group: 'EESU' | 'FMU'
+  transactions: number
+  cash: number
+  gcash: number
+  salary: number // Salary Deduction
+  total: number
+}
+
+// ---- Staff account page ----
+export interface LoginActivity {
+  at: string // "YYYY-MM-DDTHH:mm"
+  current: boolean // true for the session being used right now
+}
