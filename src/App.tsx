@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
@@ -26,6 +26,25 @@ import GuestPromptProvider from './context/GuestPromptProvider'
 
 // Staff and admin pages are loaded only when someone opens them, so customers never download that code.
 const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'))
+const StaffLayout = lazy(() => import('./components/staff/StaffLayout'))
+const StaffDashboard = lazy(() => import('./pages/staff/Dashboard'))
+const StaffForecast = lazy(() => import('./pages/staff/Forecast'))
+const StaffTransaction = lazy(() => import('./pages/staff/Transaction'))
+const StaffInventory = lazy(() => import('./pages/staff/Inventory'))
+const StaffHistory = lazy(() => import('./pages/staff/History'))
+const StaffAccount = lazy(() => import('./pages/staff/Account'))
+const StaffReports = lazy(() => import('./pages/staff/Reports'))
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'))
+const AdminAnalytics = lazy(() => import('./pages/admin/Analytics'))
+const AdminInventory = lazy(() => import('./pages/admin/Inventory'))
+const AdminForecast = lazy(() => import('./pages/admin/Forecast'))
+const AdminStaffAccounts = lazy(() => import('./pages/admin/StaffAccounts'))
+const AdminReports = lazy(() => import('./pages/admin/Reports'))
+const AdminAuditLog = lazy(() => import('./pages/admin/AuditLog'))
+const AdminCustomers = lazy(() => import('./pages/admin/Customers'))
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const StaffCustomer = lazy(() => import('./pages/staff/Customer'))
+const StaffCustomerHistory = lazy(() => import('./pages/staff/CustomerHistory'))
 
 // Temporary stand-in until each page is built.
 function Placeholder({ title }: { title: string }) {
@@ -66,10 +85,30 @@ export default function App() {
             </Route>
             <Route path="/staff/login" element={<StaffLogin />} />
             <Route element={<RequireRole roles={['staff', 'admin']} />}>
-              <Route path="/pos" element={<Placeholder title="POS" />} />
+              <Route element={<StaffLayout />}>
+                <Route path="/staff/dashboard" element={<StaffDashboard />} />
+                <Route path="/staff/forecast" element={<StaffForecast />} />
+                <Route path="/staff/transaction" element={<StaffTransaction />} />
+                <Route path="/staff/inventory" element={<StaffInventory />} />
+                <Route path="/staff/history" element={<StaffHistory />} />
+                <Route path="/staff/customer" element={<StaffCustomer />} />
+                <Route path="/staff/customer/:id" element={<StaffCustomerHistory />} />
+                <Route path="/staff/reports" element={<StaffReports />} />
+                <Route path="/staff/account" element={<StaffAccount />} />
+              </Route>
+              <Route path="/pos" element={<Navigate to="/staff/dashboard" replace />} />
             </Route>
             <Route element={<RequireRole roles={['admin']} />}>
-              <Route path="/dashboard" element={<Placeholder title="Admin Dashboard" />} />
+              <Route element={<AdminLayout />}>
+                <Route path="/dashboard" element={<AdminDashboard />} />
+                <Route path="/analytics" element={<AdminAnalytics />} />
+                <Route path="/inventory" element={<AdminInventory />} />
+                <Route path="/forecast" element={<AdminForecast />} />
+                <Route path="/staff-accounts" element={<AdminStaffAccounts />} />
+                <Route path="/reports" element={<AdminReports />} />
+                <Route path="/audit-logs" element={<AdminAuditLog />} />
+                <Route path="/customers" element={<AdminCustomers />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

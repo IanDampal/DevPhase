@@ -1,0 +1,2 @@
+// One colour per line / bar, in order. The first two are the EESU navy and FMU gold used all over the admin pages.
+export const CHART_COLORS = ['#231f7a', '#f2d600', '#6f74c9', '#2f9e8f', '#e08a2e', '#9ca3af']

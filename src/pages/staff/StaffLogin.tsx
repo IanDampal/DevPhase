@@ -4,7 +4,22 @@ import { login } from '../../api/auth'
 import { useAuth } from '../../context/auth'
 import PasswordInput from '../../components/PasswordInput'
 import NotFound from '../NotFound'
-import art from '../../assets/StaffLoginArt.png'
+import headerImg from '../../assets/Header.png'
+
+// Uses the same picture as the customer login (src/assets/Header.png).
+// To use a different one, add src/assets/StaffLoginArt.png and it is picked up automatically.
+const custom = import.meta.glob('../../assets/StaffLoginArt.png', { eager: true, import: 'default' }) as Record<string, string>
+const art = Object.values(custom)[0] ?? headerImg
+
+// The page color above (#1d1f6b) is the background color of Header.png, so the picture blends in.
+// The edges of the picture also fade out, so no edge line shows. Remove style={FADE_EDGES} to turn the fade off.
+const fade = (dir: string) => `linear-gradient(${dir}, transparent, #000 8%, #000 92%, transparent)`
+const FADE_EDGES = {
+  maskImage: `${fade('to right')}, ${fade('to bottom')}`,
+  maskComposite: 'intersect',
+  WebkitMaskImage: `${fade('to right')}, ${fade('to bottom')}`,
+  WebkitMaskComposite: 'source-in',
+} as const
 
 // Login for staff and admin. Customers use the main login page ("/").
 export default function StaffLogin() {
@@ -18,7 +33,7 @@ export default function StaffLogin() {
   const [loading, setLoading] = useState(false)
 
   // Already logged in: staff go to their home, a logged-in customer just sees "Page not found".
-  if (current) return current.role === 'customer' ? <NotFound /> : <Navigate to={current.role === 'admin' ? '/dashboard' : '/pos'} replace />
+  if (current) return current.role === 'customer' ? <NotFound /> : <Navigate to={current.role === 'admin' ? '/dashboard' : '/staff/dashboard'} replace />
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -30,7 +45,7 @@ export default function StaffLogin() {
         throw new Error('Incorrect email or password.')
       }
       signIn({ name: user.name, email, role: user.role })
-      navigate(user.role === 'admin' ? '/dashboard' : '/pos')
+      navigate(user.role === 'admin' ? '/dashboard' : '/staff/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
     } finally {
@@ -39,10 +54,15 @@ export default function StaffLogin() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-navy p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-[#1d1f6b] p-6">
       <div className="flex w-full max-w-5xl items-center justify-center gap-10 lg:gap-16">
-        {/* The picture and EDRMO logo only show on wide screens. Replace src/assets/StaffLoginArt.png with your export from Figma. */}
-        <img src={art} alt="EDRMO" className="hidden max-h-[80dvh] w-full max-w-md object-contain lg:block" />
+        {/* The picture and EDRMO logo only show on wide screens. */}
+        <img
+          src={art}
+          alt="EDRMO"
+          className="hidden max-h-[80dvh] w-full max-w-md object-contain lg:block"
+          style={FADE_EDGES}
+        />
 
         <main className="w-full max-w-md rounded-3xl bg-white px-8 py-10 shadow-2xl sm:px-12">
           <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">WELCOME BACK!</h1>

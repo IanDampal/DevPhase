@@ -1,3 +1,4 @@
+import { logEvent } from '../mocks/staffDb'
 // MOCK auth. Later, replace the body of each function with a fetch() to your Express API.
 export type Role = 'customer' | 'staff' | 'admin'
 export type CodePurpose = 'reset' | 'signup'
@@ -30,12 +31,18 @@ function nameFromEmail(email: string) {
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms))
 
+// Mock only: the real server writes this line in its own audit table when the sign-in succeeds.
+function signedIn(result: LoginResult): LoginResult {
+  logEvent({ user: result.name, action: 'Signed in', module: 'Authentication', recordId: `SESSION-${new Date().getFullYear()}-${String(1000 + Math.floor(Math.random() * 8999))}`, details: 'Successful sign-in · Web application' })
+  return result
+}
+
 export async function login(email: string, password: string): Promise<LoginResult> {
   await delay()
   if (!email || !password) throw new Error('Please enter your email and password.')
   const lower = email.toLowerCase()
-  if (lower.includes('admin')) return { role: 'admin', name: 'EDRMO Administrator' }
-  if (lower.includes('staff')) return { role: 'staff', name: 'Counter Staff' }
+  if (lower.includes('admin')) return signedIn({ role: 'admin', name: 'EDRMO Administrator' })
+  if (lower.includes('staff')) return signedIn({ role: 'staff', name: 'Counter Staff' })
   return { role: 'customer', name: nameFromEmail(email) || 'Customer' }
 }
 
