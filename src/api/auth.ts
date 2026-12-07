@@ -1,4 +1,6 @@
-import { logEvent } from '../mocks/staffDb'
+import { customerByEmail } from '../lib/customerAccount'
+import { toISO } from '../lib/dateRange'
+import { db, logEvent, save } from '../mocks/staffDb'
 // MOCK auth. Later, replace the body of each function with a fetch() to your Express API.
 export type Role = 'customer' | 'staff' | 'admin'
 export type CodePurpose = 'reset' | 'signup'
@@ -6,6 +8,7 @@ export type CodePurpose = 'reset' | 'signup'
 export interface LoginResult {
   role: Role
   name: string
+  mobile?: string
 }
 
 export interface SignupData {
@@ -15,12 +18,8 @@ export interface SignupData {
   password: string
 }
 
-// Mock only: build a display name from the email. The real name comes from the database.
-const KNOWN_NAMES: Record<string, string> = { 'juan.delacruz@msun.edu.ph': 'Juan Dela Cruz' }
-
+// Mock only: an email with no customer record gets a display name built from the email. The real name comes from the database.
 function nameFromEmail(email: string) {
-  const known = KNOWN_NAMES[email.toLowerCase()]
-  if (known) return known
   return email
     .split('@')[0]
     .split(/[._-]+/)
@@ -43,6 +42,9 @@ export async function login(email: string, password: string): Promise<LoginResul
   const lower = email.toLowerCase()
   if (lower.includes('admin')) return signedIn({ role: 'admin', name: 'EDRMO Administrator' })
   if (lower.includes('staff')) return signedIn({ role: 'staff', name: 'Counter Staff' })
+  // A registered customer signs in as themselves, so their receipts, notifications and coupon follow them.
+  const me = customerByEmail(db(), email)
+  if (me) return { role: 'customer', name: me.name, mobile: me.mobile.replace(/\s/g, '') || undefined }
   return { role: 'customer', name: nameFromEmail(email) || 'Customer' }
 }
 
@@ -56,15 +58,25 @@ export async function requestPasswordReset(email: string): Promise<void> {
 // Creates a customer account and emails a verification code.
 export async function registerAccount(data: SignupData): Promise<void> {
   await delay()
-  void data
+  const d = db()
+  if (customerByEmail(d, data.email)) throw new Error('An account with this email already exists. Please log in instead.')
+  const n = Math.max(0, ...d.customers.map((c) => Number(c.id.slice(4)))) + 1
+  // Shows up in the admin Accounts page as "Pending" until the e-mail code is entered.
+  d.customers.push({ id: `CUS-${String(n).padStart(6, '0')}`, name: `${data.firstName.trim()} ${data.lastName.trim()}`, type: 'Student', idNumber: '', email: data.email.trim(), mobile: '', status: 'Active', registeredAt: toISO(new Date()), verification: 'Pending' })
+  save()
 }
 
 // For now the correct code is always 123456.
 export async function verifyCode(email: string, code: string, purpose: CodePurpose): Promise<void> {
   await delay()
-  void email
-  void purpose
   if (code !== '123456') throw new Error('Incorrect code. Please try again.')
+  if (purpose === 'signup') {
+    const me = customerByEmail(db(), email)
+    if (me && me.verification === 'Pending') {
+      me.verification = 'Registered'
+      save()
+    }
+  }
 }
 
 export async function resendCode(email: string, purpose: CodePurpose): Promise<void> {

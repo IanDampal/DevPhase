@@ -27,7 +27,7 @@ function isToday(iso: string) {
 
 function quantityText(h: Harvest) {
   if (h.quantity === null) return ''
-  const unit = h.unit === 'kg' ? 'kg' : 'pieces'
+  const unit = h.unit === 'piece' ? 'pieces' : h.unit
   return `${h.quantity} ${unit} ${h.status === 'limited' ? 'remaining' : 'ready'}`
 }
 

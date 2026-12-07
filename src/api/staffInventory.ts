@@ -58,6 +58,7 @@ export async function adjustStock(input: StockAdjustInput): Promise<InventoryVar
   item.stock = next
   item.reorderPoint = input.reorderPoint
   item.price = input.price
+  if (item.hubId === 'panika' && before === 0 && next > 0) db().restocks.unshift({ id: Date.now(), name: item.name, at: new Date().toISOString() })
   save()
   logEvent({ action: 'Updated', module: 'Inventory', recordId: item.sku, details: `${item.name}${item.color || item.size ? ` (${[item.color, item.size].filter(Boolean).join(', ')})` : ''} stock adjusted: ${before} → ${next} pieces` })
   return { ...item }

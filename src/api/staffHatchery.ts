@@ -73,7 +73,7 @@ export async function saveAnnouncement(input: AnnouncementInput, id?: number): P
     return { ...existing }
   }
   counter += 1
-  const created = { id: Math.max(counter, ...announcementsOf().map((x) => x.id)) + 1, ...data }
+  const created = { id: Math.max(counter, ...announcementsOf().map((x) => x.id)) + 1, ...data, postedAt: new Date().toISOString() }
   counter = created.id
   announcementsOf().push(created)
   save()

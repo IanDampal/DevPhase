@@ -19,4 +19,13 @@ export const mockInventory: InventoryVariant[] = [
   v('panika', 'Varsity Jacket', 'Black', 'VJ-BK-L', 'L', 0, 10, 1190, prod3, 'Jackets'),
   v('panika', 'Varsity Jacket', 'Black', 'VJ-BK-S', 'S', 0, 10, 1190, prod3, 'Jackets'),
   v('panika', 'Varsity Jacket', 'Black', 'VJ-BK-XL', 'XL', 0, 10, 1190, prod3, 'Jackets'),
+  v('panika', 'University Jacket', 'Midnight Black', 'UJ-MB-S', 'S', 8, 5, 1250, prod1, 'Jackets'),
+  v('panika', 'University Jacket', 'Midnight Black', 'UJ-MB-M', 'M', 12, 5, 1250, prod1, 'Jackets'),
+  v('panika', 'University Jacket', 'Midnight Black', 'UJ-MB-L', 'L', 10, 5, 1250, prod1, 'Jackets'),
+  v('panika', 'University Jacket', 'Midnight Black', 'UJ-MB-XL', 'XL', 6, 5, 1250, prod1, 'Jackets'),
+  v('panika', 'PE Uniform Set', 'Navy / Yellow', 'PE-NY-S', 'S', 10, 5, 850, prod3, 'Uniforms'),
+  v('panika', 'PE Uniform Set', 'Navy / Yellow', 'PE-NY-M', 'M', 14, 5, 850, prod3, 'Uniforms'),
+  v('panika', 'PE Uniform Set', 'Navy / Yellow', 'PE-NY-L', 'L', 12, 5, 850, prod3, 'Uniforms'),
+  v('panika', 'PE Uniform Set', 'Navy / Yellow', 'PE-NY-XL', 'XL', 8, 5, 850, prod3, 'Uniforms'),
+  v('panika', 'Campus Essentials', 'Assorted', 'CE-AS-OS', undefined, 40, 15, 250, prod2, 'Accessories'),
 ]

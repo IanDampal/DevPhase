@@ -14,7 +14,7 @@ import { identify } from '../lib/audit'
 import { mockStaffAccounts } from './staffAccounts'
 import { mockAuditLog } from './staffAudit'
 
-const KEY = 'sims-staff-db-v2'
+const KEY = 'sims-staff-db-v3'
 const DAYS = 190 // how far back the sample transactions go
 
 export interface TxnLine {
@@ -45,6 +45,13 @@ export interface Txn {
   reference?: string
 }
 
+// A product that was out of stock and has just been refilled.
+export interface Restock {
+  id: number
+  name: string // product name, e.g. "Varsity Jacket"
+  at: string // ISO date-time
+}
+
 export interface Db {
   inventory: InventoryVariant[]
   hatchery: HatcheryItem[]
@@ -57,6 +64,7 @@ export interface Db {
   auditLog: AuditEntry[] // changes, exports and sign-ins (sales are read from txns)
   customers: CustomerSeed[]
   redeemed: Record<string, number[]> // customer id -> years whose yearly coupon was redeemed
+  restocks: Restock[] // Panika products that came back in stock (customers get a restock alert)
   txns: Txn[]
   counters: Record<string, number>
 }
@@ -105,7 +113,7 @@ function baseData(): Seedless {
   return {
     inventory,
     hatchery: mockHatcheryItems.map((x) => ({ ...x })),
-    announcements: mockAnnouncements.map((x) => ({ ...x })),
+    announcements: mockAnnouncements.map((x) => ({ ...x, postedAt: new Date(Date.now() - 28 * 60_000).toISOString() })),
     facilities: mockFacilities.map((x) => ({ ...x, rooms: [...x.rooms] })),
     bookings: mockBookings.map((x) => ({ ...x })),
     lodgingUnits: mockLodgingUnits.map((x) => ({ ...x, slots: x.slots.map((s) => ({ ...s })) })),
@@ -117,6 +125,7 @@ function baseData(): Seedless {
     auditLog: mockAuditLog(accounts, inventory),
     customers: mockCustomers.map((x) => ({ ...x })),
     redeemed: {},
+    restocks: [{ id: 1, name: 'Varsity Jacket', at: new Date(Date.now() - 5 * 60_000).toISOString() }],
   }
 }
 
@@ -308,6 +317,7 @@ function load(): Db {
           if (s) v.image = s.image
         }
         if (!Array.isArray(parsed.staffAccounts)) parsed.staffAccounts = mockStaffAccounts() // saved before staff accounts existed
+        if (!Array.isArray(parsed.restocks)) parsed.restocks = []
         if (!Array.isArray(parsed.auditLog)) parsed.auditLog = mockAuditLog(parsed.staffAccounts, parsed.inventory) // saved before the audit log existed
         return parsed
       }
@@ -316,6 +326,13 @@ function load(): Db {
     // unreadable or blocked storage: start from the sample data
   }
   return seed()
+}
+
+// Another browser tab (for example the counter staff) saved a change: read it again before the next use.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) cache = null
+  })
 }
 
 export function db(): Db {

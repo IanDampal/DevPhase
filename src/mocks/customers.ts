@@ -19,7 +19,10 @@ const person = (n: number, name: string, type: CustomerType, idNumber: string, s
 })
 
 // Accounts whose e-mail is not verified yet.
-const PENDING = new Set(['CUS-001267', 'CUS-001236'])
+const PENDING = new Set(['CUS-001236', 'CUS-001235'])
+
+// The demo customer login used on the sign-in page.
+const EMAIL: Record<string, string> = { 'CUS-001267': 'juan.delacruz@msun.edu.ph' }
 
 export const mockCustomers: CustomerSeed[] = [
   person(1248, 'Maria Santos', 'University Employee', 'EMP-00412', 'Active', 400),
@@ -36,7 +39,7 @@ export const mockCustomers: CustomerSeed[] = [
   person(1237, 'Sam Villanueva', 'Student', '2021-01237', 'Inactive', 900),
   person(1236, 'Lara Gomez', 'Student', '2025-01236', 'Active', 20),
   person(1235, 'Ben Torres', 'External / Vendor', 'VEN-0121', 'Active', 150),
-].map((c) => (PENDING.has(c.id) ? { ...c, verification: 'Pending' as const } : c))
+].map((c) => ({ ...c, email: EMAIL[c.id] ?? c.email, ...(PENDING.has(c.id) ? { verification: 'Pending' as const } : {}) }))
 
 // The unit each sample customer buys from most (used only to make the sample transactions believable).
 export const HOME_UNIT: Record<string, string> = {

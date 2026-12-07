@@ -31,7 +31,7 @@ export interface Harvest {
   harvestedAt: string | null // ISO date, null while still in production
   note?: string // e.g. "For pond stocking", "Still in production"
   price: number | null // null = not announced yet
-  unit: 'kg' | 'piece'
+  unit: string // kg, piece, Tray, Bag
   quantity: number | null // amount ready or remaining
 }
 
@@ -49,7 +49,7 @@ export interface Space {
   detail: string // e.g. "Hostel · Air-conditioned"
   capacity: string // e.g. "2 guests", "60 pax"
   price: number
-  unit: 'night' | 'day'
+  unit: 'night' | 'day' | 'hour'
   units: number // how many of this room/space exist
   hours?: string // for day-rate spaces
 }
@@ -105,8 +105,8 @@ export interface Receipt {
   total: number
 }
 
-export type NotificationKind = 'restock' | 'announcement'
-export type NotificationIcon = 'shirt' | 'fish' | 'megaphone'
+export type NotificationKind = 'restock' | 'announcement' | 'activity'
+export type NotificationIcon = 'shirt' | 'fish' | 'megaphone' | 'receipt'
 
 export interface AppNotification {
   id: string
@@ -476,6 +476,7 @@ export interface HarvestAnnouncement {
   yieldQty: number
   yieldUnit: HatcheryUnit
   note: string
+  postedAt?: string // ISO date-time the announcement was posted (customers see it as a notification)
 }
 
 export interface AnnouncementInput {

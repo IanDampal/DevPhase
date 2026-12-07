@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registerAccount } from '../api/auth'
 import AuthLayout from '../components/AuthLayout'
-import GoogleButton from '../components/GoogleButton'
 import PasswordInput from '../components/PasswordInput'
 
 const inputClass =
@@ -41,9 +40,7 @@ export default function Signup() {
       <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">Create an Account</h1>
       <p className="mt-1 text-center text-sm font-bold text-gold">Please enter your details!</p>
 
-      <div className="mt-5">
-        <GoogleButton label="Sign in with Google" className="w-full" />
-      </div>
+
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
