@@ -1,4 +1,4 @@
-export type ProductCategory = 'panika' | 'hatchery' | 'hostel'
+export type ProductCategory = 'panika' | 'hatchery' | 'facility'
 
 export interface ProductColor {
   name: string // e.g. "Royal / Gold"

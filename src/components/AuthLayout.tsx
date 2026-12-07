@@ -16,8 +16,9 @@ export default function AuthLayout({ children, showBack = false, icon }: AuthLay
   const navigate = useNavigate()
 
   return (
-    <div className="flex min-h-dvh justify-center bg-navy">
-      <div className="relative flex min-h-dvh w-full max-w-md flex-col shadow-2xl">
+    <div className="flex min-h-dvh justify-center bg-navy md:h-dvh md:overflow-hidden">
+      {/* On a computer only this middle column scrolls; the sides stay where they are. */}
+      <div className="relative flex min-h-dvh w-full max-w-md flex-col shadow-2xl md:h-dvh md:overflow-y-auto">
         {showBack && (
           <button
             type="button"
