@@ -6,6 +6,7 @@ import AddProductModal from '../../components/staff/AddProductModal'
 import HatcheryInventory from '../../components/staff/HatcheryInventory'
 import InventoryTable from '../../components/staff/InventoryTable'
 import ManageStockModal from '../../components/staff/ManageStockModal'
+import { requestedItemIds } from '../../api/staffDashboard'
 import RestockRequestModal from '../../components/staff/RestockRequestModal'
 import StaffTopBar from '../../components/staff/StaffTopBar'
 import { inventoryStatus } from '../../lib/inventory'
@@ -33,6 +34,7 @@ export default function Inventory() {
   const [manageFor, setManageFor] = useState<InventoryVariant | null>(null)
   const [requestFor, setRequestFor] = useState<InventoryVariant | 'any' | null>(null)
   const [notice, setNotice] = useState('')
+  const [requested, setRequested] = useState<number[]>(requestedItemIds)
   const [hatcheryModal, setHatcheryModal] = useState<'post' | 'log' | null>(null)
 
   useEffect(() => {
@@ -143,7 +145,7 @@ export default function Inventory() {
       {isHatchery ? (
         <HatcheryInventory key={hubId} openModal={hatcheryModal} onCloseModal={() => setHatcheryModal(null)} search={search} onSearchChange={setSearch} onNotice={setNotice} />
       ) : (
-        <InventoryTable key={hubId} variants={variants} search={search} onSearchChange={setSearch} onRequest={setRequestFor} onManage={setManageFor} />
+        <InventoryTable key={hubId} variants={variants} search={search} onSearchChange={setSearch} onRequest={setRequestFor} onManage={setManageFor} requested={requested} />
       )}
 
       {requestItem && (
@@ -153,6 +155,7 @@ export default function Inventory() {
           choices={requestFor === 'any' ? (needStock.length > 0 ? needStock : (variants ?? [])).map(toRestockItem) : undefined}
           onClose={() => setRequestFor(null)}
           onSubmitted={(itemId) => {
+            setRequested(requestedItemIds())
             const v = (variants ?? []).find((x) => x.id === itemId)
             setNotice(`Restock request sent${v ? ` for ${label(v)} (${v.sku})` : ''}.`)
           }}
@@ -165,6 +168,7 @@ export default function Inventory() {
           onClose={() => setManageFor(null)}
           onSaved={(v) => {
             replaceVariant(v)
+            setRequested(requestedItemIds())
             setNotice(`Stock updated: ${label(v)} (${v.sku}) now has ${v.stock} in stock.`)
           }}
         />

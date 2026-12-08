@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { LowStockRow, RestockItem } from '../../types'
+import { requestedItemIds } from '../../api/staffDashboard'
 import RestockRequestModal from './RestockRequestModal'
 
 export default function LowStockAlerts({ rows }: { rows: LowStockRow[] }) {
-  const [requested, setRequested] = useState<number[]>([])
+  const [requested, setRequested] = useState<number[]>(requestedItemIds)
   const [active, setActive] = useState<RestockItem | null>(null)
 
   function openRequest(r: LowStockRow) {
@@ -44,9 +45,9 @@ export default function LowStockAlerts({ rows }: { rows: LowStockRow[] }) {
                     type="button"
                     disabled={requested.includes(r.id)}
                     onClick={() => openRequest(r)}
-                    className="rounded bg-navy px-2.5 py-1.5 text-[9px] font-bold text-white transition hover:bg-brand disabled:opacity-60"
+                    className={`rounded px-2.5 py-1.5 text-[9px] font-bold transition ${requested.includes(r.id) ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-navy text-white hover:bg-brand'}`}
                   >
-                    {requested.includes(r.id) ? 'Requested' : 'Request Stock'}
+                    {requested.includes(r.id) ? 'Stock Requested' : 'Request Stock'}
                   </button>
                 </td>
               </tr>

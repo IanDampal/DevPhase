@@ -51,7 +51,7 @@ export default function StaffTopBar({ range, onRangeChange, search: searchProp, 
 
   return (
     <header className="flex flex-wrap items-center gap-3">
-      <label className="relative min-w-52 flex-1">
+      <label className="relative min-w-52 max-w-md flex-1">
         <span className="sr-only">Search</span>
         <MagnifyingGlassIcon className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <input
@@ -63,6 +63,8 @@ export default function StaffTopBar({ range, onRangeChange, search: searchProp, 
         />
       </label>
 
+      {/* The date and the buttons stay on the right. */}
+      <div className="ml-auto flex flex-wrap items-center gap-3">
       {/* Date range: click it to open the calendar */}
       {range && from && to && onRangeChange ? (
       <div ref={calendarRef} className="relative">
@@ -102,6 +104,7 @@ export default function StaffTopBar({ range, onRangeChange, search: searchProp, 
         <button type="button" onClick={logOut} aria-label="Log out" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy shadow-sm transition hover:bg-gray-50">
           <ArrowRightStartOnRectangleIcon className="h-5 w-5" />
         </button>
+      </div>
       </div>
     </header>
   )

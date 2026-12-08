@@ -4,7 +4,7 @@
 import { toISO } from '../lib/dateRange'
 import { peso } from '../lib/format'
 import { addDays } from '../lib/staffFormat'
-import type { Booking, Facility, HarvestAnnouncement, HatcheryItem, HistoryPayment, AuditAction, AuditEntry, InventoryVariant, LodgingUnit, MaintenanceItem, PurchaseTag, StaffAccount } from '../types'
+import type { Booking, Facility, HarvestAnnouncement, HatcheryItem, HistoryPayment, AuditAction, AuditEntry, InventoryVariant, LodgingUnit, MaintenanceItem, PurchaseTag, RestockRequestRecord, StaffAccount, StockDelivery } from '../types'
 import { HOME_UNIT, mockCustomers, type CustomerSeed } from './customers'
 import { mockBookings, mockFacilities } from './facilities'
 import { mockAnnouncements, mockHatcheryItems } from './hatchery'
@@ -65,6 +65,8 @@ export interface Db {
   customers: CustomerSeed[]
   redeemed: Record<string, number[]> // customer id -> years whose yearly coupon was redeemed
   restocks: Restock[] // Panika products that came back in stock (customers get a restock alert)
+  restockRequests: RestockRequestRecord[] // requests sent to the supplier that are still waiting for the delivery
+  deliveries: StockDelivery[] // supplier receipts recorded when stock came in
   txns: Txn[]
   counters: Record<string, number>
 }
@@ -125,6 +127,8 @@ function baseData(): Seedless {
     auditLog: mockAuditLog(accounts, inventory),
     customers: mockCustomers.map((x) => ({ ...x })),
     redeemed: {},
+    restockRequests: [],
+    deliveries: [],
     restocks: [{ id: 1, name: 'Varsity Jacket', at: new Date(Date.now() - 5 * 60_000).toISOString() }],
   }
 }
@@ -318,6 +322,8 @@ function load(): Db {
         }
         if (!Array.isArray(parsed.staffAccounts)) parsed.staffAccounts = mockStaffAccounts() // saved before staff accounts existed
         if (!Array.isArray(parsed.restocks)) parsed.restocks = []
+        if (!Array.isArray(parsed.restockRequests)) parsed.restockRequests = []
+        if (!Array.isArray(parsed.deliveries)) parsed.deliveries = []
         if (!Array.isArray(parsed.auditLog)) parsed.auditLog = mockAuditLog(parsed.staffAccounts, parsed.inventory) // saved before the audit log existed
         return parsed
       }

@@ -27,7 +27,7 @@ interface CustomerTableProps {
 }
 
 export default function CustomerTable({ rows, total, tab, onTab, search, onSearch, selectedId, onSelect, onView, page, pages, onPage, loading }: CustomerTableProps) {
-  const th = 'py-2 pr-2 text-[9px] font-bold text-gray-400'
+  const th = 'px-2 py-2.5'
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Registered customers">
       <div className="flex items-start justify-between gap-3">
@@ -49,14 +49,14 @@ export default function CustomerTable({ rows, total, tab, onTab, search, onSearc
       </div>
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[30rem] border-collapse text-left text-[10px]">
+        <table className="w-full min-w-[30rem] border-collapse text-center text-[10px]">
           <thead>
-            <tr className="bg-gray-50">
-              <th className={`${th} pl-2`}>Customer</th>
+            <tr className="bg-gray-100 text-[10px] font-bold text-gray-600">
+              <th className={`${th} rounded-l-lg`}>Customer</th>
               <th className={th}>IGP unit</th>
               <th className={th}>Purchases</th>
               <th className={th}>Last purchase</th>
-              <th className={`${th} pr-2 text-right`}>Action</th>
+              <th className={`${th} rounded-r-lg`}>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -79,14 +79,14 @@ export default function CustomerTable({ rows, total, tab, onTab, search, onSearc
                 const on = c.id === selectedId
                 return (
                   <tr key={c.id} onClick={() => onSelect(c.id)} className={`cursor-pointer border-t border-gray-100 transition ${on ? 'bg-[#eef0fa]' : 'hover:bg-gray-50'}`}>
-                    <td className="py-2.5 pl-2 pr-2">
+                    <td className="px-2 py-2.5">
                       <p className="font-extrabold text-gray-900">{c.name}</p>
                       <p className="text-[9px] font-semibold text-gray-400">{c.id}</p>
                     </td>
-                    <td className="py-2.5 pr-2">{c.igpUnit ? <span className="rounded-full bg-[#e9e9f7] px-3 py-0.5 text-[9px] font-bold text-navy">{c.igpUnit}</span> : <span className="text-gray-400">--</span>}</td>
-                    <td className="py-2.5 pr-2 font-extrabold text-gray-900">{c.purchases}</td>
-                    <td className="py-2.5 pr-2 font-semibold text-gray-600">{c.lastPurchase ? stampDate(c.lastPurchase) : '--'}</td>
-                    <td className="py-2.5 pr-2 text-right">
+                    <td className="px-2 py-2.5">{c.igpUnit ? <span className="rounded-full bg-[#e9e9f7] px-3 py-0.5 text-[9px] font-bold text-navy">{c.igpUnit}</span> : <span className="text-gray-400">--</span>}</td>
+                    <td className="px-2 py-2.5 font-extrabold text-gray-900">{c.purchases}</td>
+                    <td className="px-2 py-2.5 font-semibold text-gray-600">{c.lastPurchase ? stampDate(c.lastPurchase) : '--'}</td>
+                    <td className="px-2 py-2.5">
                       <button
                         type="button"
                         onClick={(e) => {

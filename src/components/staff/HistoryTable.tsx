@@ -22,7 +22,7 @@ interface HistoryTableProps {
 export default function HistoryTable({ rows, total, sum, subtitle, logMode, loading, page, pages, selectedId, onSelect, onPage }: HistoryTableProps) {
   const noun = logMode ? 'record' : 'transaction'
   const cols = logMode ? 8 : 9
-  const th = 'py-2 pr-1.5 text-[9px] font-bold text-gray-400'
+  const th = 'px-2 py-2.5'
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Transaction log">
@@ -38,10 +38,10 @@ export default function HistoryTable({ rows, total, sum, subtitle, logMode, load
       </div>
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[40rem] border-collapse text-left text-[10px]">
+        <table className="w-full min-w-[40rem] border-collapse text-center text-[10px]">
           <thead>
-            <tr className="bg-gray-50">
-              <th className={`${th} pl-2`}>{logMode ? 'Log ID' : 'Receipt ID'}</th>
+            <tr className="bg-gray-100 text-[10px] font-bold text-gray-600">
+              <th className={`${th} rounded-l-lg`}>{logMode ? 'Log ID' : 'Receipt ID'}</th>
               <th className={th}>Date / Time</th>
               <th className={th}>Unit</th>
               <th className={th}>{logMode ? 'Harvest / Item Details' : 'Item / Details'}</th>
@@ -49,7 +49,7 @@ export default function HistoryTable({ rows, total, sum, subtitle, logMode, load
               <th className={th}>Payment Method</th>
               <th className={th}>Amount</th>
               <th className={th}>Staff</th>
-              <th className={`${th} pr-1.5 text-right`}>{logMode ? 'Action' : 'Receipt'}</th>
+              <th className={`${th} rounded-r-lg`}>{logMode ? 'Action' : 'Receipt'}</th>
             </tr>
           </thead>
           <tbody>
@@ -72,19 +72,19 @@ export default function HistoryTable({ rows, total, sum, subtitle, logMode, load
                 const on = t.id === selectedId
                 return (
                   <tr key={t.id} onClick={() => onSelect(t.id)} className={`cursor-pointer border-t border-gray-100 text-gray-700 transition ${on ? 'bg-[#eef0fa]' : 'hover:bg-gray-50'}`}>
-                    <td className="py-2.5 pl-2 pr-1.5 font-extrabold text-gray-900">{t.id}</td>
-                    <td className="py-2.5 pr-1.5 font-semibold">
+                    <td className="px-2 py-2.5 font-extrabold text-gray-900">{t.id}</td>
+                    <td className="px-2 py-2.5 font-semibold">
                       {stampDate(t.at)}
                       <br />
                       <span className="text-gray-400">{stampTime(t.at)}</span>
                     </td>
-                    <td className="py-2.5 pr-1.5 font-semibold">{t.unitName}</td>
-                    <td className="max-w-[8.5rem] py-2.5 pr-1.5 font-semibold">{t.details}</td>
-                    {!logMode && <td className="py-2.5 pr-1.5 font-semibold">{t.customer || '--'}</td>}
-                    <td className="py-2.5 pr-1.5 font-semibold">{t.payment}</td>
-                    <td className="py-2.5 pr-1.5 font-extrabold text-gray-900">{peso(t.amount)}</td>
-                    <td className="py-2.5 pr-1.5 font-semibold">{t.staff}</td>
-                    <td className="py-2.5 pr-1.5 text-right">
+                    <td className="px-2 py-2.5 font-semibold">{t.unitName}</td>
+                    <td className="max-w-[8.5rem] px-2 py-2.5 font-semibold">{t.details}</td>
+                    {!logMode && <td className="px-2 py-2.5 font-semibold">{t.customer || '--'}</td>}
+                    <td className="px-2 py-2.5 font-semibold">{t.payment}</td>
+                    <td className="px-2 py-2.5 font-extrabold text-gray-900">{peso(t.amount)}</td>
+                    <td className="px-2 py-2.5 font-semibold">{t.staff}</td>
+                    <td className="px-2 py-2.5">
                       <button
                         type="button"
                         aria-label={`View ${t.kind === 'receipt' ? 'receipt' : 'record'} ${t.id}`}

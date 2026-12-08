@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { RestockItem, RestockRecommendation } from '../../types'
+import { requestedItemIds } from '../../api/staffDashboard'
 import RestockRequestModal from './RestockRequestModal'
 
 const BADGE: Record<RestockRecommendation['confidence'], string> = {
@@ -12,7 +13,7 @@ const BADGE: Record<RestockRecommendation['confidence'], string> = {
 const reorderQty = (r: RestockRecommendation) => Math.max(0, r.predictedDemand - r.currentStock)
 
 export default function RestockRecommendations({ rows }: { rows: RestockRecommendation[] }) {
-  const [requested, setRequested] = useState<number[]>([])
+  const [requested, setRequested] = useState<number[]>(requestedItemIds)
   const [active, setActive] = useState<RestockItem | null>(null)
   const totalUnits = rows.reduce((sum, r) => sum + reorderQty(r), 0)
 
@@ -63,9 +64,9 @@ export default function RestockRecommendations({ rows }: { rows: RestockRecommen
                     type="button"
                     disabled={requested.includes(r.id) || reorderQty(r) === 0}
                     onClick={() => openRequest(r)}
-                    className="rounded-md bg-navy px-3.5 py-2 text-[10px] font-bold text-white transition hover:bg-brand disabled:opacity-60"
+                    className={`rounded-md px-3.5 py-2 text-[10px] font-bold transition ${requested.includes(r.id) ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-navy text-white hover:bg-brand disabled:opacity-60'}`}
                   >
-                    {requested.includes(r.id) ? 'Requested' : 'Request Stock'}
+                    {requested.includes(r.id) ? 'Stock Requested' : 'Request Stock'}
                   </button>
                 </td>
               </tr>

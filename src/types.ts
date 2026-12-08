@@ -1,4 +1,4 @@
-export type ProductCategory = 'panika' | 'hatchery' | 'facility'
+export type ProductCategory = 'panika' | 'hatchery' | 'hostel'
 
 export interface ProductColor {
   name: string // e.g. "Royal / Gold"
@@ -442,6 +442,28 @@ export interface StockAdjustInput {
   reorderPoint: number
   price: number
   reason: string
+  delivery?: StockDeliveryInput // the supplier receipt, for stock-in
+}
+
+// The supplier delivery behind a stock-in.
+export interface StockDeliveryInput {
+  supplier: string
+  receiptNo: string
+  orderDate: string // YYYY-MM-DD
+  receivedDate: string // YYYY-MM-DD
+}
+
+export interface StockDelivery extends StockDeliveryInput {
+  id: number
+  variantId: number
+  qty: number
+  leadDays: number // days from order to delivery
+  at: string // ISO date-time it was recorded
+}
+
+// A restock request that was sent and is still waiting for the delivery.
+export interface RestockRequestRecord extends RestockRequestInput {
+  at: string // ISO date-time
 }
 
 // ---- Hatchery inventory (staff) ----

@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../../api/auth'
 import { useAuth } from '../../context/auth'
 import PasswordInput from '../../components/PasswordInput'
+import Logo from '../../components/Logo'
 import NotFound from '../NotFound'
 import headerImg from '../../assets/Header.png'
 
@@ -65,6 +66,9 @@ export default function StaffLogin() {
         />
 
         <main className="w-full max-w-md rounded-3xl bg-white px-8 py-10 shadow-2xl sm:px-12">
+          <div className="mb-4 flex justify-center">
+            <Logo className="h-16" />
+          </div>
           <h1 className="text-center text-3xl font-extrabold tracking-tight text-navy">WELCOME BACK!</h1>
           <p className="mt-2 text-center text-sm font-bold text-gold">Please login to your account</p>
 
