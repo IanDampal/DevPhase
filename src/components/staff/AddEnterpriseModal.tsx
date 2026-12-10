@@ -7,7 +7,7 @@ const WORKFLOWS: { value: WorkflowType; label: string }[] = [
   { value: 'pos', label: 'Retail POS & Charge Invoice' },
   { value: 'logging', label: 'Sales Figure Logging' },
 ]
-const PAYMENTS: PaymentMethod[] = ['Cash', 'GCash', 'Salary Deduction']
+const PAYMENTS: PaymentMethod[] = ['Cash', 'Salary Deduction']
 
 const inputClass = 'mt-1.5 h-10 w-full rounded-lg bg-gray-100 px-3 text-xs font-semibold text-gray-800 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-brand'
 
@@ -16,7 +16,7 @@ export default function AddEnterpriseModal({ onClose, onAdded }: { onClose: () =
   const [name, setName] = useState('')
   const [label, setLabel] = useState('')
   const [workflow, setWorkflow] = useState<WorkflowType>('pos')
-  const [payments, setPayments] = useState<PaymentMethod[]>(['Cash', 'GCash'])
+  const [payments, setPayments] = useState<PaymentMethod[]>(['Cash'])
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
 

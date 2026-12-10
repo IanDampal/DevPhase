@@ -50,7 +50,7 @@ export default function AccountSettings() {
     setSaving(true)
     try {
       const patch = { name: name.trim(), mobile: mobile.trim().replace(/\s|-/g, '') || undefined }
-      await updateProfile(patch)
+      await updateProfile(patch, user?.email)
       updateUser(patch)
       writeStoredBoolean(STOCK_KEY, stockAlerts)
       writeStoredBoolean(NEWS_KEY, newsOffers)

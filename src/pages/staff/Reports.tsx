@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownTrayIcon, PrinterIcon } from '@heroicons/react/24/outline'
-import { getCollectionReport } from '../../api/staffReports'
+import { getCollectionReport, getReportUnits } from '../../api/staffReports'
 import { DateField } from '../../components/staff/FormBits'
 import { UnitMenu, chipBase, chipOff, chipOn } from '../../components/staff/HistoryFilters'
 import StaffTopBar from '../../components/staff/StaffTopBar'
@@ -8,8 +8,7 @@ import { formatDate, toISO } from '../../lib/dateRange'
 import { matchesUnit, type UnitFilter } from '../../lib/history'
 import { MONTH_FULL, monthOptions, quarterOptions, rangeFor, reportCsv, share, sumRows } from '../../lib/reportFormat'
 import { peso } from '../../lib/format'
-import { HISTORY_UNITS } from '../../mocks/history'
-import type { CollectionRow, ReportKind } from '../../types'
+import type { CollectionRow, HistoryUnit, ReportKind } from '../../types'
 
 const KINDS: { value: ReportKind; label: string; noun: string }[] = [
   { value: 'daily', label: 'Daily Report', noun: 'Daily collection' },
@@ -39,6 +38,15 @@ export default function Reports() {
   const [quarter, setQuarter] = useState(quarters[0].value)
   const [unit, setUnit] = useState<UnitFilter>({ group: 'all' })
   const [data, setData] = useState<{ key: string; rows: CollectionRow[] } | null>(null)
+  const [units, setUnits] = useState<HistoryUnit[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    getReportUnits().then((u) => !cancelled && setUnits(u))
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const pick = kind === 'daily' ? day : kind === 'monthly' ? month : quarter
   const range = rangeFor(kind, pick)
@@ -56,7 +64,7 @@ export default function Reports() {
   const rows = (loading ? [] : (data?.rows ?? [])).filter((r) => matchesUnit(r, unit) && r.transactions > 0)
   const t = sumRows(rows)
 
-  const unitText = unit.group === 'all' ? 'All Units' : unit.id ? (HISTORY_UNITS.find((u) => u.id === unit.id)?.name ?? unit.group) : `All ${unit.group}`
+  const unitText = unit.group === 'all' ? 'All Units' : unit.id ? (units.find((u) => u.id === unit.id)?.name ?? unit.group) : `All ${unit.group}`
   const [fy, fm, fd] = range.from.split('-').map(Number)
   const [, , td] = range.to.split('-').map(Number)
   const periodText =
@@ -87,8 +95,8 @@ export default function Reports() {
           <button type="button" aria-pressed={unit.group === 'all'} onClick={() => setUnit({ group: 'all' })} className={`${chipBase} ${unit.group === 'all' ? chipOn : chipOff}`}>
             All
           </button>
-          <UnitMenu group="EESU" units={HISTORY_UNITS} filter={unit} onChange={setUnit} />
-          <UnitMenu group="FMU" units={HISTORY_UNITS} filter={unit} onChange={setUnit} />
+          <UnitMenu group="EESU" units={units} filter={unit} onChange={setUnit} />
+          <UnitMenu group="FMU" units={units} filter={unit} onChange={setUnit} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -139,10 +147,9 @@ export default function Reports() {
         <style>{PRINT_CSS}</style>
         <p className="hidden text-sm font-extrabold text-gray-900 print:block">EDRMO SIMS — Reports &amp; Turnover Generation</p>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat label="Total Revenue" value={loading ? '--' : peso(t.total)} note={loading ? ' ' : `${t.transactions.toLocaleString()} transactions · ${unitText}`} />
           <Stat label="Cash" value={loading ? '--' : peso(t.cash)} note={loading ? ' ' : `${share(t.cash, t.total)} of total collections`} />
-          <Stat label="GCash" value={loading ? '--' : peso(t.gcash)} note={loading ? ' ' : `${share(t.gcash, t.total)} of total collections`} />
           <Stat label="Salary Deduction" value={loading ? '--' : peso(t.salary)} note={loading ? ' ' : `${share(t.salary, t.total)} of total collections`} />
         </div>
 
@@ -158,12 +165,12 @@ export default function Reports() {
           </div>
 
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[34rem] border-collapse text-left text-[11px]">
+            <table className="w-full min-w-[34rem] border-collapse text-center text-[11px]">
               <thead>
-                <tr className="text-[9px] font-bold text-gray-400">
-                  <th className="px-3 py-2">IGP unit</th>
-                  {['Transactions', 'Cash', 'GCash', 'Salary Deduction', 'Total Revenue'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-right">
+                <tr className="bg-gray-100 text-[10px] font-bold text-gray-600">
+                  <th className="rounded-l-lg px-3 py-2.5">IGP unit</th>
+                  {['Transactions', 'Cash', 'Salary Deduction', 'Total Revenue'].map((h, i, a) => (
+                    <th key={h} className={`px-3 py-2.5 ${i === a.length - 1 ? 'rounded-r-lg' : ''}`}>
                       {h}
                     </th>
                   ))}
@@ -187,21 +194,19 @@ export default function Reports() {
                 {rows.map((r) => (
                   <tr key={r.unitId} className="border-t border-gray-100 text-gray-700">
                     <td className="px-3 py-2.5 font-extrabold text-gray-900">{r.unitName}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{r.transactions.toLocaleString()}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{peso(r.cash)}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{peso(r.gcash)}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{peso(r.salary)}</td>
-                    <td className="px-3 py-2.5 text-right font-extrabold text-gray-900">{peso(r.total)}</td>
+                    <td className="px-3 py-2.5 font-semibold">{r.transactions.toLocaleString()}</td>
+                    <td className="px-3 py-2.5 font-semibold">{peso(r.cash)}</td>
+                    <td className="px-3 py-2.5 font-semibold">{peso(r.salary)}</td>
+                    <td className="px-3 py-2.5 font-extrabold text-gray-900">{peso(r.total)}</td>
                   </tr>
                 ))}
                 {!loading && rows.length > 0 && (
                   <tr className="border-t border-gray-200 bg-gray-50 font-extrabold text-gray-900">
                     <td className="px-3 py-3">Total collections</td>
-                    <td className="px-3 py-3 text-right">{t.transactions.toLocaleString()}</td>
-                    <td className="px-3 py-3 text-right">{peso(t.cash)}</td>
-                    <td className="px-3 py-3 text-right">{peso(t.gcash)}</td>
-                    <td className="px-3 py-3 text-right">{peso(t.salary)}</td>
-                    <td className="px-3 py-3 text-right">{peso(t.total)}</td>
+                    <td className="px-3 py-3">{t.transactions.toLocaleString()}</td>
+                    <td className="px-3 py-3">{peso(t.cash)}</td>
+                    <td className="px-3 py-3">{peso(t.salary)}</td>
+                    <td className="px-3 py-3">{peso(t.total)}</td>
                   </tr>
                 )}
               </tbody>

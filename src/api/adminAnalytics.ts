@@ -74,7 +74,7 @@ export async function getAnalytics(scope: AnalyticsScope, grain: AnalyticsGrain)
   const top = unitRows[0] ? { name: unitRows[0].name.replace(/^(EESU|FMU) \((.*)\)$/, '$2'), revenue: unitRows[0].revenue, share: unitRows[0].share } : null
 
   // payment methods
-  const methods: AnalyticsPayment['method'][] = ['Cash', 'GCash', 'Salary Deduction']
+  const methods: AnalyticsPayment['method'][] = ['Cash', 'Salary Deduction']
   const payments: AnalyticsPayment[] = methods.map((method) => {
     const amount = sum(cur.filter((t) => t.payment === method))
     return { method, amount, share: revenue > 0 ? Math.round((amount / revenue) * 100) : 0 }

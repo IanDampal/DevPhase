@@ -31,7 +31,7 @@ export interface Harvest {
   harvestedAt: string | null // ISO date, null while still in production
   note?: string // e.g. "For pond stocking", "Still in production"
   price: number | null // null = not announced yet
-  unit: 'kg' | 'piece'
+  unit: string // kg, piece, Tray, Bag
   quantity: number | null // amount ready or remaining
 }
 
@@ -49,7 +49,7 @@ export interface Space {
   detail: string // e.g. "Hostel · Air-conditioned"
   capacity: string // e.g. "2 guests", "60 pax"
   price: number
-  unit: 'night' | 'day'
+  unit: 'night' | 'day' | 'hour'
   units: number // how many of this room/space exist
   hours?: string // for day-rate spaces
 }
@@ -86,7 +86,7 @@ export interface SessionUser {
 }
 
 export type ReceiptUnit = 'panika' | 'hatchery'
-export type PaymentType = 'Cash' | 'GCash' | 'Salary Deduction'
+export type PaymentType = 'Cash' | 'Salary Deduction'
 
 export interface ReceiptLine {
   qty: number
@@ -105,8 +105,8 @@ export interface Receipt {
   total: number
 }
 
-export type NotificationKind = 'restock' | 'announcement'
-export type NotificationIcon = 'shirt' | 'fish' | 'megaphone'
+export type NotificationKind = 'restock' | 'announcement' | 'activity'
+export type NotificationIcon = 'shirt' | 'fish' | 'megaphone' | 'receipt'
 
 export interface AppNotification {
   id: string
@@ -234,7 +234,7 @@ export interface RestockRequestInput {
 }
 
 // ---- Staff transaction (POS) ----
-export type PaymentMethod = 'Cash' | 'GCash' | 'Salary Deduction'
+export type PaymentMethod = 'Cash' | 'Salary Deduction'
 export type WorkflowType = 'pos' | 'logging'
 
 export interface Enterprise {
@@ -275,6 +275,7 @@ export interface TransactionInput {
   employeeName?: string
   employeeId?: string
   paymentMethod: PaymentMethod
+  reference?: string // e-payment (GCash) reference number, optional
 }
 
 export interface TransactionResult {
@@ -284,7 +285,7 @@ export interface TransactionResult {
 }
 
 // ---- Harvest sale logging (Hatchery) ----
-export type SimplePayment = 'Cash' | 'GCash'
+export type SimplePayment = 'Cash'
 
 export interface LogProduct {
   id: number
@@ -313,6 +314,7 @@ export interface HarvestInput {
   unit: string
   unitPrice: number
   payment: SimplePayment
+  reference?: string // e-payment (GCash) reference number, optional
 }
 
 // ---- Facilities (FMU) ----
@@ -349,6 +351,7 @@ export interface Booking {
   qty: number // nights, days or hours (depends on the facility's rate unit)
   fee: number
   payment: SimplePayment
+  reference?: string // e-payment (GCash) reference number, optional
 }
 
 export type BookingInput = Omit<Booking, 'id'>
@@ -390,7 +393,7 @@ export interface NewLodgingUnitInput {
   slots: number // how many units / slots to create
 }
 
-export type StallChannel = 'Billed' | 'GCash' | 'Cash'
+export type StallChannel = 'Billed' | 'Cash'
 
 export type LodgingInput =
   | { kind: 'salary'; unitId: string; slot: string; employeeName: string; employeeId: string; months: number; rate: number }
@@ -442,6 +445,28 @@ export interface StockAdjustInput {
   reorderPoint: number
   price: number
   reason: string
+  delivery?: StockDeliveryInput // the supplier receipt, for stock-in
+}
+
+// The supplier delivery behind a stock-in.
+export interface StockDeliveryInput {
+  supplier: string
+  receiptNo: string
+  orderDate: string // YYYY-MM-DD
+  receivedDate: string // YYYY-MM-DD
+}
+
+export interface StockDelivery extends StockDeliveryInput {
+  id: number
+  variantId: number
+  qty: number
+  leadDays: number // days from order to delivery
+  at: string // ISO date-time it was recorded
+}
+
+// A restock request that was sent and is still waiting for the delivery.
+export interface RestockRequestRecord extends RestockRequestInput {
+  at: string // ISO date-time
 }
 
 // ---- Hatchery inventory (staff) ----
@@ -476,6 +501,7 @@ export interface HarvestAnnouncement {
   yieldQty: number
   yieldUnit: HatcheryUnit
   note: string
+  postedAt?: string // ISO date-time the announcement was posted (customers see it as a notification)
 }
 
 export interface AnnouncementInput {
@@ -514,7 +540,7 @@ export interface HistoryTransaction {
   breakdownTitle: string // "Items purchased", "Harvest breakdown"...
   lines: HistoryLine[]
   discount: number
-  reference?: string // GCash reference number or charge invoice number
+  reference?: string // payment reference number (e.g. GCash/e-payment) or charge invoice number
 }
 
 export interface HistoryUnit {
@@ -589,7 +615,6 @@ export interface CollectionRow {
   group: 'EESU' | 'FMU'
   transactions: number
   cash: number
-  gcash: number
   salary: number // Salary Deduction
   total: number
 }
@@ -648,7 +673,7 @@ export interface AnalyticsSeries {
 }
 
 export interface AnalyticsPayment {
-  method: 'Cash' | 'GCash' | 'Salary Deduction'
+  method: 'Cash' | 'Salary Deduction'
   amount: number
   share: number // %
 }
@@ -770,7 +795,7 @@ export interface ReportUnitRow {
   expenses: number // operating costs this month
   prevRevenue: number // same days of last month
   prevTransactions: number
-  payments: Record<'Cash' | 'GCash' | 'Salary Deduction', number>
+  payments: Record<'Cash' | 'Salary Deduction', number>
   day: { turnover: number; transactions: number; uncollected: number; hasSales: boolean; allCollected: boolean }
 }
 

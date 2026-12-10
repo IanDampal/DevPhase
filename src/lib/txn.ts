@@ -5,7 +5,7 @@ import type { Db, Txn } from '../mocks/staffDb'
 import type { CustomerPurchase, CustomerUnit, HistoryTransaction, HistoryUnit, StaffCustomer } from '../types'
 
 // Money that has actually come in (or is queued for payroll). "Billed" and "Unpaid" are not collected yet.
-export const isSettled = (p: Txn['payment']) => p === 'Cash' || p === 'GCash' || p === 'Salary Deduction'
+export const isSettled = (p: Txn['payment']) => p === 'Cash' || p === 'Salary Deduction'
 
 export const CUSTOMER_UNIT: Record<string, CustomerUnit> = {
   panika: 'Panika',

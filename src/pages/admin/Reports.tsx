@@ -59,7 +59,7 @@ export default function AdminReports() {
   const transactions = rows.reduce((s, r) => s + r.transactions, 0)
   const prevRevenue = rows.reduce((s, r) => s + r.prevRevenue, 0)
   const prevTransactions = rows.reduce((s, r) => s + r.prevTransactions, 0)
-  const payments = { Cash: 0, GCash: 0, 'Salary Deduction': 0 }
+  const payments = { Cash: 0, 'Salary Deduction': 0 }
   rows.forEach((r) => (Object.keys(payments) as (keyof typeof payments)[]).forEach((k) => (payments[k] += r.payments[k])))
   const dayRows = rows.filter((r) => r.day.hasSales)
   const scopeWord = tab !== 'all' ? (rows[0]?.name ?? '') : scope === 'all' ? 'All IGP units' : `${scope.toUpperCase()} units`

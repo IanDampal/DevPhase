@@ -6,7 +6,7 @@ import PosProductCard from './PosProductCard'
 import TransactionPanel, { type CheckoutState } from './TransactionPanel'
 import type { CartLine, Enterprise, PosProduct } from '../../types'
 
-const EMPTY_CHECKOUT: CheckoutState = { buyerType: 'employee', employeeName: '', employeeId: '', paymentMethod: 'Salary Deduction' }
+const EMPTY_CHECKOUT: CheckoutState = { buyerType: 'employee', employeeName: '', paymentMethod: 'Salary Deduction', reference: '' }
 
 // EESU side of the transaction page: enterprise tabs, then either the POS (products + cart) or the sales figure log.
 export default function EesuTransaction({ search }: { search: string }) {
@@ -93,8 +93,8 @@ export default function EesuTransaction({ search }: { search: string }) {
     if (!active) return
     setError('')
     setSuccess('')
-    if (checkout.buyerType === 'employee' && (!checkout.employeeName.trim() || !checkout.employeeId.trim())) {
-      return setError('Please enter the employee name and ID number.')
+    if (checkout.buyerType === 'employee' && !checkout.employeeName.trim()) {
+      return setError('Please enter the employee name.')
     }
     setSending(true)
     try {
@@ -103,12 +103,13 @@ export default function EesuTransaction({ search }: { search: string }) {
         items: lines.map((l) => ({ productId: l.productId, size: l.size, qty: l.qty })),
         buyerType: checkout.buyerType,
         employeeName: checkout.employeeName.trim() || undefined,
-        employeeId: checkout.employeeId.trim() || undefined,
         paymentMethod: checkout.paymentMethod,
+        reference: checkout.reference,
       })
       setCarts((c) => ({ ...c, [active.id]: [] }))
-      setCheckout({ ...checkout, employeeName: '', employeeId: '' })
+      setCheckout({ ...checkout, employeeName: '', reference: '' })
       setSuccess(`${result.kind} ${result.receiptNo} issued.`)
+      getPosProducts(active.id).then(setProducts) // the sold units are now out of stock
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not complete the transaction. Please try again.')
     } finally {
@@ -149,7 +150,7 @@ export default function EesuTransaction({ search }: { search: string }) {
           <HarvestLog key={active.id} enterprise={active} />
         </div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_440px]">
           <section>
             {tabs}
 
@@ -162,7 +163,7 @@ export default function EesuTransaction({ search }: { search: string }) {
               )}
             </div>
 
-            <div className="mt-2 grid gap-4 sm:grid-cols-2">
+            <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-4">
               {!products && <p className="col-span-full py-10 text-center text-sm font-semibold text-gray-500">Loading products...</p>}
               {visible.map((p) => (
                 <PosProductCard key={`${activeId}-${p.id}`} product={p} onAdd={handleAdd} />
@@ -173,7 +174,7 @@ export default function EesuTransaction({ search }: { search: string }) {
             </div>
           </section>
 
-          <div className="lg:sticky lg:top-6">
+          <div className="min-w-0">
             <TransactionPanel
               lines={lines}
               checkout={checkout}

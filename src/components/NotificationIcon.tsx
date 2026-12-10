@@ -1,4 +1,4 @@
-import { MegaphoneIcon } from '@heroicons/react/24/outline'
+import { MegaphoneIcon, ReceiptPercentIcon } from '@heroicons/react/24/outline'
 import type { NotificationIcon as IconName } from '../types'
 
 const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -6,6 +6,7 @@ const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeL
 // Small icons for the notification tiles (heroicons has no shirt or fish).
 export default function NotificationIcon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
   if (name === 'megaphone') return <MegaphoneIcon className={className} />
+  if (name === 'receipt') return <ReceiptPercentIcon className={className} />
   if (name === 'shirt') {
     return (
       <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...common}>

@@ -4,7 +4,7 @@ import { spanCount } from '../../lib/availability'
 import { peso } from '../../lib/format'
 import { addDays, formatDMY } from '../../lib/staffFormat'
 import type { Booking, Facility, RateUnit, SimplePayment } from '../../types'
-import { DateField, Field, inputClass, labelClass, PaymentToggle, SelectBox } from './FormBits'
+import { DateField, Field, inputClass, labelClass, PaymentToggle, ReferenceField, SelectBox } from './FormBits'
 
 const UNIT_WORD: Record<RateUnit, { plural: string; singular: string }> = {
   night: { plural: 'Nights', singular: 'night' },
@@ -33,6 +33,7 @@ export default function BookingForm({ facility, checkIn, onCheckInChange, onSave
   const [hoursText, setHoursText] = useState('2')
   const [feeEdit, setFeeEdit] = useState<{ key: string; text: string } | null>(null)
   const [payment, setPayment] = useState<SimplePayment>('Cash')
+  const [reference, setReference] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [sending, setSending] = useState(false)
@@ -67,10 +68,11 @@ export default function BookingForm({ facility, checkIn, onCheckInChange, onSave
     if (!Number.isFinite(fee) || fee <= 0) return setError('Please enter the total fee.')
     setSending(true)
     try {
-      const saved = await submitBooking({ facilityId: facility.id, room, customer, checkIn, checkOut, qty, fee, payment })
+      const saved = await submitBooking({ facilityId: facility.id, room, customer, checkIn, checkOut, qty, fee, payment, reference })
       onSaved(saved)
       setCustomer('')
       setOutPick('')
+      setReference('')
       setFeeEdit(null)
       setSuccess(`Booking saved for ${saved.customer}: ${peso(saved.fee)}.`)
     } catch (err) {
@@ -122,6 +124,8 @@ export default function BookingForm({ facility, checkIn, onCheckInChange, onSave
           <p className={`${labelClass} mb-1`}>Payment Method</p>
           <PaymentToggle value={payment} onChange={setPayment} />
         </div>
+
+        <ReferenceField id="booking-ref" value={reference} onChange={setReference} />
 
         <p className="text-[10px] font-medium text-gray-400">Booking figure only - no report will be generated.</p>
       </div>

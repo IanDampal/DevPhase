@@ -46,11 +46,10 @@ export function rangeFor(kind: ReportKind, pick: string): DateRange {
 }
 
 export function sumRows(rows: CollectionRow[]) {
-  const t = { transactions: 0, cash: 0, gcash: 0, salary: 0, total: 0 }
+  const t = { transactions: 0, cash: 0, salary: 0, total: 0 }
   for (const r of rows) {
     t.transactions += r.transactions
     t.cash += r.cash
-    t.gcash += r.gcash
     t.salary += r.salary
     t.total += r.total
   }
@@ -67,9 +66,9 @@ export function reportCsv(title: string, rows: CollectionRow[]) {
     '﻿' +
     [
       line([title]),
-      line(['IGP unit', 'Transactions', 'Cash', 'GCash', 'Salary Deduction', 'Total Revenue']),
-      ...rows.map((r) => line([r.unitName, r.transactions, r.cash.toFixed(2), r.gcash.toFixed(2), r.salary.toFixed(2), r.total.toFixed(2)])),
-      line(['Total collections', t.transactions, t.cash.toFixed(2), t.gcash.toFixed(2), t.salary.toFixed(2), t.total.toFixed(2)]),
+      line(['IGP unit', 'Transactions', 'Cash', 'Salary Deduction', 'Total Revenue']),
+      ...rows.map((r) => line([r.unitName, r.transactions, r.cash.toFixed(2), r.salary.toFixed(2), r.total.toFixed(2)])),
+      line(['Total collections', t.transactions, t.cash.toFixed(2), t.salary.toFixed(2), t.total.toFixed(2)]),
     ].join('\r\n')
   )
 }

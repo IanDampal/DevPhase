@@ -1,6 +1,5 @@
-import { mockHarvestFeed } from '../mocks/harvests'
-import { mockSpaces } from '../mocks/hostel'
-import { mockProducts } from '../mocks/products'
+import { buildHarvests, buildProducts, buildSpaces } from '../lib/catalog'
+import { db } from '../mocks/staffDb'
 import { peso, pesoWhole } from '../lib/format'
 import { productStatus } from '../lib/stock'
 import type { ProductCategory, SearchResult } from '../types'
@@ -17,9 +16,10 @@ export async function search(query: string, category: ProductCategory | 'all'): 
   if (words.length === 0) return []
 
   const results: SearchResult[] = []
+  const d = db()
 
   if (category === 'all' || category === 'panika') {
-    for (const p of mockProducts) {
+    for (const p of buildProducts(d)) {
       if (!matches(words, [p.name, ...p.tags, ...p.colors.map((c) => c.name)].join(' '))) continue
       results.push({
         key: `product-${p.id}`,
@@ -34,7 +34,7 @@ export async function search(query: string, category: ProductCategory | 'all'): 
   }
 
   if (category === 'all' || category === 'hatchery') {
-    for (const h of mockHarvestFeed.harvests) {
+    for (const h of buildHarvests(d)) {
       if (!matches(words, [h.name, h.batchCode, h.note ?? '', 'hatchery harvest fish'].join(' '))) continue
       const status =
         h.status === 'available'
@@ -54,7 +54,7 @@ export async function search(query: string, category: ProductCategory | 'all'): 
   }
 
   if (category === 'all' || category === 'hostel') {
-    for (const s of mockSpaces) {
+    for (const s of buildSpaces(d)) {
       if (!matches(words, [s.name, s.detail, s.capacity, 'hostel accommodation room'].join(' '))) continue
       results.push({
         key: `space-${s.id}`,

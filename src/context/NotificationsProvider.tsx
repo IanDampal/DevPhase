@@ -25,11 +25,11 @@ export default function NotificationsProvider({ children }: { children: ReactNod
 
   useEffect(() => {
     let cancelled = false
-    getNotifications().then((list) => !cancelled && setItems(list))
+    getNotifications(email).then((list) => !cancelled && setItems(list))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [email])
 
   const readIds = readMap[email] ?? []
   const isRead = (n: AppNotification) => Boolean(n.read) || readIds.includes(n.id)

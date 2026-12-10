@@ -12,6 +12,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'restock', label: 'Restock Alerts' },
   { id: 'announcement', label: 'Announcements' },
+  { id: 'activity', label: 'My Activity' },
 ]
 
 const GROUP_ORDER: DayGroup[] = ['Today', 'Yesterday', 'Earlier']

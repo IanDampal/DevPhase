@@ -1,69 +1,83 @@
+// MOCK. Notifications are worked out from what staff did: posted harvest announcements, restocked products,
+// the customer's own receipts and their yearly coupon.
+import { COUPON_THRESHOLD } from '../lib/customers'
+import { productIdOf } from '../lib/catalog'
+import { customerByEmail } from '../lib/customerAccount'
+import { peso } from '../lib/format'
+import { addDays } from '../lib/staffFormat'
+import { isSettled } from '../lib/txn'
+import { db } from '../mocks/staffDb'
 import type { AppNotification } from '../types'
 
-const minutesAgo = (now: Date, m: number) => new Date(now.getTime() - m * 60_000).toISOString()
+const DAY_MS = 86_400_000
+const shortDate = (iso: string) => new Date(`${iso}T00:00`).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })
 
-function yesterdayAt(now: Date, hour: number, minute: number) {
-  const d = new Date(now)
-  d.setDate(d.getDate() - 1)
-  d.setHours(hour, minute, 0, 0)
-  return d.toISOString()
-}
+// Later: fetch('/api/me/notifications') from your Express API.
+export async function getNotifications(email: string): Promise<AppNotification[]> {
+  await new Promise((r) => setTimeout(r, 200))
+  const d = db()
+  const now = Date.now()
+  const out: AppNotification[] = []
 
-// Fake notifications, timed relative to "now" so the list always looks fresh.
-// Later: restock alerts come from notification_subscriptions; announcements are posted by the Administrator.
-export function buildMockNotifications(now = new Date()): AppNotification[] {
-  return [
-    {
-      id: 'n1',
-      kind: 'restock',
-      icon: 'shirt',
-      tone: 'gold',
-      title: 'Your saved jacket is back!',
-      body: 'The varsity jacket is back in stock at Panika. Get yours while supplies last.',
-      createdAt: minutesAgo(now, 5),
-      to: '/catalog/2',
-    },
-    {
-      id: 'n2',
+  for (const a of d.announcements) {
+    out.push({
+      id: `ann-${a.id}`,
       kind: 'announcement',
       icon: 'fish',
       tone: 'gold',
-      title: 'New hatchery harvest schedule',
-      body: 'Fresh tilapia arrives Friday, 20 Nov, from 8 AM. Visit the hatchery to buy.',
-      createdAt: minutesAgo(now, 28),
+      title: `${a.itemName} harvest on ${shortDate(a.date)}`,
+      body: a.note || `About ${a.yieldQty} ${a.yieldUnit} expected. Visit the hatchery to buy.`,
+      createdAt: a.postedAt ?? new Date(`${addDays(a.date, -3)}T08:00`).toISOString(),
       to: '/catalog?tab=hatchery',
-    },
-    {
-      id: 'n3',
+    })
+  }
+
+  for (const r of d.restocks) {
+    if (now - new Date(r.at).getTime() > 14 * DAY_MS) continue
+    const id = productIdOf(d, r.name)
+    out.push({
+      id: `restock-${r.id}`,
       kind: 'restock',
       icon: 'shirt',
       tone: 'blue',
-      title: 'PE uniforms are available again',
-      body: 'Your saved PE uniform is restocked. Visit Panika to find your size.',
-      createdAt: minutesAgo(now, 60),
-      to: '/catalog/3',
-    },
-    {
-      id: 'n4',
-      kind: 'announcement',
-      icon: 'megaphone',
-      tone: 'blue',
-      title: 'Panika store hours update',
-      body: 'Shop campus essentials Monday to Friday, 8 AM–5 PM, starting this week.',
-      createdAt: yesterdayAt(now, 15, 45),
-      to: '/catalog',
-      read: true,
-    },
-    {
-      id: 'n5',
-      kind: 'announcement',
-      icon: 'fish',
-      tone: 'gold',
-      title: 'Fresh picks from the hatchery',
-      body: "This week's harvest is ready. Stop by the hatchery for today's fresh catch.",
-      createdAt: yesterdayAt(now, 9, 0),
-      to: '/catalog?tab=hatchery',
-      read: true,
-    },
-  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) as AppNotification[]
+      title: `${r.name} is back in stock`,
+      body: `${r.name} is available again at Panika. Get yours while supplies last.`,
+      createdAt: r.at,
+      to: id ? `/catalog/${id}` : '/catalog',
+    })
+  }
+
+  const me = customerByEmail(d, email)
+  if (me) {
+    const mine = d.txns.filter((t) => t.customerId === me.id && isSettled(t.payment) && now - new Date(t.at).getTime() < 14 * DAY_MS)
+    for (const t of mine.slice(-3)) {
+      out.push({
+        id: `txn-${t.id}`,
+        kind: 'activity',
+        icon: 'receipt',
+        tone: 'blue',
+        title: `Purchase recorded · ${peso(t.amount)}`,
+        body: `${t.details} (${t.id}). It is now in your purchase history.`,
+        createdAt: new Date(t.at).toISOString(),
+        to: '/profile/purchases',
+      })
+    }
+    const year = new Date().getFullYear()
+    const spent = d.txns.filter((t) => t.customerId === me.id && isSettled(t.payment) && t.at.startsWith(String(year))).reduce((s, t) => s + t.amount, 0)
+    const claimed = (d.redeemed[me.id] ?? []).includes(year)
+    if (spent >= COUPON_THRESHOLD) {
+      out.push({
+        id: `coupon-${year}-${claimed ? 'claimed' : 'ready'}`,
+        kind: 'activity',
+        icon: 'megaphone',
+        tone: 'gold',
+        title: claimed ? `Your ${year} giveaway coupon was claimed` : `You qualified for the ${year} giveaway coupon`,
+        body: claimed ? 'The EDRMO counter marked your yearly coupon as claimed.' : `You spent ${peso(spent)} this year. Ask the EDRMO counter staff for your yearly coupon.`,
+        createdAt: new Date(now - 60 * 60_000).toISOString(),
+        to: '/profile/purchases',
+      })
+    }
+  }
+
+  return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }

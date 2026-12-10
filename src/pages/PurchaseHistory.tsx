@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
+import { useAuth } from '../context/auth'
 import { getReceipts } from '../api/purchases'
 import { peso } from '../lib/format'
 import type { Receipt, ReceiptUnit } from '../types'
@@ -57,16 +58,18 @@ function ReceiptCard({ receipt }: { receipt: Receipt }) {
 }
 
 export default function PurchaseHistory() {
+  const { user } = useAuth()
+  const email = user?.email ?? ''
   const [filter, setFilter] = useState<Filter>('all')
   const [receipts, setReceipts] = useState<Receipt[] | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    getReceipts().then((r) => !cancelled && setReceipts(r))
+    getReceipts(email).then((r) => !cancelled && setReceipts(r))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [email])
 
   const shown = receipts?.filter((r) => filter === 'all' || r.unit === filter)
 

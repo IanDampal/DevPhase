@@ -32,10 +32,11 @@ interface InventoryTableProps {
   onSearchChange: (v: string) => void
   onRequest: (v: InventoryVariant) => void
   onManage: (v: InventoryVariant) => void
+  requested: number[] // ids that already have a restock request waiting for the delivery
 }
 
 // The "Merchandise" card: filters, status chips, the variant table and the page buttons.
-export default function InventoryTable({ variants, search, onSearchChange, onRequest, onManage }: InventoryTableProps) {
+export default function InventoryTable({ variants, search, onSearchChange, onRequest, onManage, requested }: InventoryTableProps) {
   const [category, setCategory] = useState('all')
   const [size, setSize] = useState('all')
   const [stock, setStock] = useState<StockFilter>('all')
@@ -136,17 +137,17 @@ export default function InventoryTable({ variants, search, onSearchChange, onReq
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[44rem] border-collapse text-left text-[11px]">
+        <table className="w-full min-w-[44rem] border-collapse text-center text-[11px]">
           <thead>
-            <tr className="text-[10px] font-bold text-gray-400">
-              <th className="py-2 pr-2 font-bold">Product</th>
-              <th className="py-2 pr-2 font-bold">SKU</th>
-              <th className="py-2 pr-2 font-bold">Size</th>
-              <th className="py-2 pr-2 font-bold">Stock</th>
-              <th className="py-2 pr-2 font-bold">Reorder at</th>
-              <th className="py-2 pr-2 font-bold">Unit price</th>
-              <th className="py-2 pr-2 font-bold">Status</th>
-              <th className="py-2 text-right font-bold">Action</th>
+            <tr className="bg-gray-100 text-[10px] font-bold text-gray-600">
+              <th className="rounded-l-lg px-2 py-2.5 font-bold">Product</th>
+              <th className="px-2 py-2.5 font-bold">SKU</th>
+              <th className="px-2 py-2.5 font-bold">Size</th>
+              <th className="px-2 py-2.5 font-bold">Stock</th>
+              <th className="px-2 py-2.5 font-bold">Reorder at</th>
+              <th className="px-2 py-2.5 font-bold">Unit price</th>
+              <th className="px-2 py-2.5 font-bold">Status</th>
+              <th className="rounded-r-lg px-2 py-2.5 font-bold">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -168,8 +169,8 @@ export default function InventoryTable({ variants, search, onSearchChange, onReq
               const st = inventoryStatus(v)
               return (
                 <tr key={v.id} className="border-t border-gray-100 text-gray-700">
-                  <td className="py-2 pr-2">
-                    <div className="flex items-center gap-2.5">
+                  <td className="px-2 py-2">
+                    <div className="flex items-center justify-center gap-2.5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-100">
                         {v.image ? <img src={v.image} alt="" className="h-full w-full object-contain" /> : <CubeIcon className="h-4 w-4 text-gray-400" />}
                       </span>
@@ -179,29 +180,36 @@ export default function InventoryTable({ variants, search, onSearchChange, onReq
                       </div>
                     </div>
                   </td>
-                  <td className="py-2 pr-2 font-semibold text-gray-500">{v.sku}</td>
-                  <td className="py-2 pr-2 font-bold">{v.size ?? '--'}</td>
-                  <td className={`py-2 pr-2 font-extrabold ${st === 'in' ? 'text-gray-900' : 'text-red-600'}`}>{v.stock}</td>
-                  <td className="py-2 pr-2 font-semibold text-gray-500">{v.reorderPoint}</td>
-                  <td className="py-2 pr-2 font-bold">{peso(v.price).replace(/\.00$/, '')}</td>
-                  <td className="py-2 pr-2">
+                  <td className="px-2 py-2 font-semibold text-gray-500">{v.sku}</td>
+                  <td className="px-2 py-2 font-bold">{v.size ?? '--'}</td>
+                  <td className={`px-2 py-2 font-extrabold ${st === 'in' ? 'text-gray-900' : 'text-red-600'}`}>{v.stock}</td>
+                  <td className="px-2 py-2 font-semibold text-gray-500">{v.reorderPoint}</td>
+                  <td className="px-2 py-2 font-bold">{peso(v.price).replace(/\.00$/, '')}</td>
+                  <td className="px-2 py-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold ${STATUS[st].cls}`}>{STATUS[st].label}</span>
                   </td>
-                  <td className="py-2 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
+                  <td className="px-2 py-2">
+                    {/* Every action button is the same width and sits in the middle of the column.
+                        The gear hangs on its left, so it never pushes the button off-center. */}
+                    <div className="relative mx-auto w-28">
                       {st === 'in' ? (
-                        <button type="button" onClick={() => onManage(v)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-[10px] font-bold text-gray-800 transition hover:bg-gray-50">
+                        <button type="button" onClick={() => onManage(v)} className="w-full rounded-md border border-gray-300 bg-white py-1.5 text-[10px] font-bold text-gray-800 transition hover:bg-gray-50">
                           Manage stock
                         </button>
-                      ) : (
+                      ) : requested.includes(v.id) ? (
                         <>
-                          <button type="button" onClick={() => onManage(v)} aria-label={`Manage stock for ${v.sku}`} title="Manage stock" className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 transition hover:bg-gray-50">
+                          {/* After a request is sent, the gear opens the same Manage Stock window so the delivery can be recorded. */}
+                          <button type="button" onClick={() => onManage(v)} aria-label={`Manage stock for ${v.sku}`} title="Manage stock" className="absolute right-full top-1/2 mr-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 transition hover:bg-gray-50">
                             <Cog6ToothIcon className="h-3.5 w-3.5" />
                           </button>
-                          <button type="button" onClick={() => onRequest(v)} className="rounded-md bg-navy px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-brand">
-                            Request stock
+                          <button type="button" disabled className="w-full cursor-not-allowed rounded-md bg-gray-200 py-1.5 text-[10px] font-bold text-gray-500">
+                            Stock Requested
                           </button>
                         </>
+                      ) : (
+                        <button type="button" onClick={() => onRequest(v)} className="w-full rounded-md bg-navy py-1.5 text-[10px] font-bold text-white transition hover:bg-brand">
+                          Request stock
+                        </button>
                       )}
                     </div>
                   </td>

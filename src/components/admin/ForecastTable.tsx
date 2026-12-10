@@ -1,7 +1,7 @@
 import { ArrowDownTrayIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import type { AdminForecastRow, ForecastStatus } from '../../types'
 
-export const FORECAST_PAGE_SIZE = 5
+export const FORECAST_PAGE_SIZE = 8
 
 const STATUS: Record<ForecastStatus, { label: string; pill: string }> = {
   critical: { label: 'Critical', pill: 'bg-red-100 text-red-700' },

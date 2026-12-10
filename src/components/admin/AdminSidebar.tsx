@@ -1,3 +1,4 @@
+import Logo from '../Logo'
 import { NavLink } from 'react-router-dom'
 import {
   ArrowTrendingUpIcon,
@@ -34,11 +35,7 @@ export default function AdminSidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 flex w-16 flex-col bg-navy py-5 text-white lg:w-44">
       <div className="flex items-center justify-center gap-2 px-3 lg:justify-start lg:px-5">
-        <span className="flex h-8 items-end gap-0.5" aria-hidden="true">
-          <span className="h-3 w-1.5 rounded-sm bg-gold" />
-          <span className="h-5 w-1.5 rounded-sm bg-gold" />
-          <span className="h-7 w-1.5 rounded-sm bg-gold" />
-        </span>
+        <Logo className="h-9" />
         <span className="hidden text-sm font-extrabold leading-tight lg:block">
           EDRMO
           <br />

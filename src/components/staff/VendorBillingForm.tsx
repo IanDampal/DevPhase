@@ -7,7 +7,6 @@ import { CardHeader, currentPeriod, FooterNote, money, monthsText, periodLabel, 
 
 const CHANNELS: { value: StallChannel; label: string }[] = [
   { value: 'Billed', label: 'Billed' },
-  { value: 'GCash', label: 'GCash • EDRMO' },
   { value: 'Cash', label: 'Cash • Cashier' },
 ]
 

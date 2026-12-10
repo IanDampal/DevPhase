@@ -25,7 +25,7 @@ export default function Login() {
       if (user.role !== 'customer') {
         throw new Error('Incorrect email or password.')
       }
-      signIn({ name: user.name, email, role: user.role })
+      signIn({ name: user.name, email, role: user.role, mobile: user.mobile })
       navigate('/catalog')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')

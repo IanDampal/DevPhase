@@ -5,7 +5,7 @@ import type { AnalyticsPayment } from '../../types'
 const compactPeso = (n: number) => (n >= 1_000_000 ? `₱${(n / 1_000_000).toFixed(2)}M` : n >= 1000 ? `₱${(n / 1000).toFixed(2)}K` : `₱${Math.round(n)}`)
 
 export default function PaymentMethodDonut({ payments, total, scopeLabel, monthLabel }: { payments: AnalyticsPayment[]; total: number; scopeLabel: string; monthLabel: string }) {
-  const colors: Record<AnalyticsPayment['method'], string> = { Cash: '#231f7a', GCash: scopeLabel ? '#f2d600' : '#6f74c9', 'Salary Deduction': '#2f9e8f' }
+  const colors: Record<AnalyticsPayment['method'], string> = { Cash: '#231f7a', 'Salary Deduction': '#2f9e8f' }
   const hasData = total > 0
   return (
     <section className="flex flex-col rounded-2xl bg-white p-4 shadow-[0_4px_4px_rgba(0,0,0,0.15)]" aria-label="Revenue by payment method">

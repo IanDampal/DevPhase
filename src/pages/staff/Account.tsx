@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { LockClosedIcon } from '@heroicons/react/24/outline'
 import { changePassword, updateProfile } from '../../api/Account'
-import { getLoginActivity } from '../../api/staffAccount'
+import { getLoginActivity, resetDemoData } from '../../api/staffAccount'
 import StaffTopBar from '../../components/staff/StaffTopBar'
 import { useAuth } from '../../context/auth'
 import { formatDMY } from '../../lib/staffFormat'
@@ -37,6 +37,7 @@ export default function Account() {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [logins, setLogins] = useState<LoginActivity[]>([])
+  const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -83,7 +84,7 @@ export default function Account() {
     setSaving(true)
     try {
       const patch = { name: name.trim(), mobile: cleanMobile || undefined }
-      await updateProfile(patch)
+      await updateProfile(patch, user?.email)
       if (changingPassword) await changePassword(current, next)
       updateUser(patch)
       setNotice(changingPassword ? 'Your changes and new password were saved.' : 'Your changes were saved.')
@@ -219,6 +220,29 @@ export default function Account() {
             )}
           </div>
         </form>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2 text-[10px] font-semibold text-gray-500">
+        <span>Demo data (sales, stock and customers) is saved in this browser.</span>
+        {confirmReset ? (
+          <>
+            <button
+              type="button"
+              onClick={() => resetDemoData().then(() => window.location.reload())}
+              className="rounded-full bg-red-600 px-3 py-1 font-bold text-white hover:bg-red-700"
+            >
+              Yes, reset everything
+            </button>
+            <button type="button" onClick={() => setConfirmReset(false)} className="font-bold text-gray-600 hover:text-gray-900">
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setConfirmReset(true)} className="font-bold text-brand underline hover:text-navy">
+            Reset demo data
+          </button>
+        )}
+
       </div>
     </div>
   )
