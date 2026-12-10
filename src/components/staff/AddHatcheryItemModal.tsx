@@ -58,7 +58,7 @@ export default function AddHatcheryItemModal({ onClose, onAdded }: { onClose: ()
         <label htmlFor="hi-name" className="mt-4 block text-[11px] font-extrabold text-gray-800">
           Item Name
         </label>
-        <input id="hi-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Fresh Tilapia" className={inputClass} />
+        <input id="hi-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Grow-out Tilapia" className={inputClass} />
 
         <label htmlFor="hi-code" className="mt-3 block text-[11px] font-extrabold text-gray-800">
           Batch / Item Code

@@ -53,8 +53,6 @@ export default function HatcheryInventory({ openModal, onCloseModal, search, onS
   const upcoming = (announcements ?? []).filter((a) => a.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))
   const next = upcoming[0]
   const soldOut = list.filter((i) => hatcheryStatus(i) === 'sold-out').length
-  const feeds = list.filter(isFeed)
-  const feedBags = feeds.reduce((sum, i) => sum + i.stock, 0)
 
   function upsertAnnouncement(a: HarvestAnnouncement) {
     setAnnouncements((cur) => {
@@ -76,7 +74,7 @@ export default function HatcheryInventory({ openModal, onCloseModal, search, onS
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Active Products" value={String(list.length)} note="Listed harvest products" />
-        <StatCard label="Available to Sell" value={totalsText(list.filter((i) => !isFeed(i))) || '0'} note={feedBags > 0 ? `Plus ${feedBags} Bags of feeds` : 'No feeds in stock'} />
+        <StatCard label="Available to Sell" value={totalsText(list.filter((i) => !isFeed(i))) || '0'} note="Grow-out tilapia, ready for sale" />
         <StatCard label="Next Harvest Date" value={next ? formatDate(next.date) : 'None yet'} note={next ? `• ${next.itemName}` : 'No upcoming announcement'} />
         <StatCard label="Sold Out Items" value={String(soldOut)} note="Not available for sale" danger={soldOut > 0} />
       </div>

@@ -39,6 +39,18 @@ export const mockCustomers: CustomerSeed[] = [
   person(1237, 'Sam Villanueva', 'Student', '2021-01237', 'Inactive', 900),
   person(1236, 'Lara Gomez', 'Student', '2025-01236', 'Active', 20),
   person(1235, 'Ben Torres', 'External / Vendor', 'VEN-0121', 'Active', 150),
+  person(1250, 'Sofia Navarro', 'Student', '2024-01250', 'Active', 90),
+  person(1251, 'Miguel Aquino', 'Student', '2023-01251', 'Active', 210),
+  person(1252, 'Hannah Cortez', 'University Employee', 'EMP-00433', 'Active', 380),
+  person(1253, 'Diego Castillo', 'Student', '2025-01253', 'Active', 60),
+  person(1254, 'Bianca Pascual', 'Student', '2022-01254', 'Inactive', 640),
+  person(1255, 'Noel Santiago', 'University Employee', 'EMP-00251', 'Active', 450),
+  person(1256, 'Grace Domingo', 'University Employee', 'EMP-00309', 'Active', 270),
+  person(1257, 'Enzo Fernandez', 'Student', '2024-01257', 'Active', 130),
+  person(1258, 'Liza Bautista', 'External / Vendor', 'VEN-0165', 'Active', 330),
+  person(1259, 'Jerome Soriano', 'Student', '2023-01259', 'Inactive', 580),
+  person(1260, 'Clara Ramirez', 'Student', '2025-01260', 'Active', 35),
+  person(1261, 'Victor Mercado', 'University Employee', 'EMP-00377', 'Active', 500),
 ].map((c) => ({ ...c, email: EMAIL[c.id] ?? c.email, ...(PENDING.has(c.id) ? { verification: 'Pending' as const } : {}) }))
 
 // The unit each sample customer buys from most (used only to make the sample transactions believable).
@@ -54,4 +66,14 @@ export const HOME_UNIT: Record<string, string> = {
   'CUS-001238': 'panika',
   'CUS-001236': 'hatchery',
   'CUS-001235': 'hatchery',
+  'CUS-001250': 'panika',
+  'CUS-001251': 'dormitory',
+  'CUS-001252': 'staff-house',
+  'CUS-001253': 'panika',
+  'CUS-001255': 'staff-house',
+  'CUS-001256': 'hatchery',
+  'CUS-001257': 'hostel',
+  'CUS-001258': 'vendors',
+  'CUS-001260': 'hatchery',
+  'CUS-001261': 'staff-house',
 }
