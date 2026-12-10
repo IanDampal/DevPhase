@@ -10,7 +10,7 @@ const PERIODS: { value: Period; label: string }[] = [
   { value: '7', label: '7 days' },
   { value: '30', label: '30 days' },
 ]
-const METHODS: ('all' | PaymentMethod)[] = ['all', 'Cash', 'GCash', 'Salary Deduction']
+const METHODS: ('all' | PaymentMethod)[] = ['all', 'Cash', 'Salary Deduction']
 
 export const chipBase = 'rounded-full px-4 py-1.5 text-[10px] font-bold shadow-sm transition'
 export const chipOn = 'bg-navy text-white'

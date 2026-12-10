@@ -34,7 +34,7 @@ export async function getConsolidatedReport(): Promise<ConsolidatedReport> {
       const prev = mine.filter((t) => isSettled(t.payment) && t.at.slice(0, 7) === prevMonth && Number(t.at.slice(8, 10)) <= dayLimit)
       const revenue = sum(cur)
       const onDay = mine.filter((t) => t.at.slice(0, 10) === day)
-      const payment = (m: 'Cash' | 'GCash' | 'Salary Deduction') => sum(cur.filter((t) => t.payment === m))
+      const payment = (m: 'Cash' | 'Salary Deduction') => sum(cur.filter((t) => t.payment === m))
       return {
         id: u.id,
         name: u.id === 'panika' ? 'Panika-Hub' : u.group === 'EESU' ? u.name : u.label,
@@ -44,7 +44,7 @@ export async function getConsolidatedReport(): Promise<ConsolidatedReport> {
         expenses: Math.round(revenue * (OPEX_RATIO[u.id] ?? DEFAULT_OPEX_RATIO)),
         prevRevenue: sum(prev),
         prevTransactions: prev.length,
-        payments: { Cash: payment('Cash'), GCash: payment('GCash'), 'Salary Deduction': payment('Salary Deduction') },
+        payments: { Cash: payment('Cash'), 'Salary Deduction': payment('Salary Deduction') },
         day: {
           turnover: sum(onDay.filter((t) => isSettled(t.payment))),
           transactions: onDay.filter((t) => isSettled(t.payment)).length,

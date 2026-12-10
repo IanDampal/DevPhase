@@ -1,12 +1,11 @@
 import { peso } from '../../lib/format'
 
-const METHODS: { id: 'Cash' | 'GCash' | 'Salary Deduction'; color: string }[] = [
+const METHODS: { id: 'Cash' | 'Salary Deduction'; color: string }[] = [
   { id: 'Cash', color: '#231f7a' },
-  { id: 'GCash', color: '#6f74c9' },
   { id: 'Salary Deduction', color: '#2f9e8f' },
 ]
 
-export default function PaymentBreakdownCard({ payments, total, monthLabel }: { payments: Record<'Cash' | 'GCash' | 'Salary Deduction', number>; total: number; monthLabel: string }) {
+export default function PaymentBreakdownCard({ payments, total, monthLabel }: { payments: Record<'Cash' | 'Salary Deduction', number>; total: number; monthLabel: string }) {
   return (
     <section className="rounded-2xl bg-white p-4 shadow-[0_4px_4px_rgba(0,0,0,0.15)]" aria-label="Payment method breakdown">
       <h2 className="text-base font-extrabold text-navy">Payment Method Breakdown</h2>

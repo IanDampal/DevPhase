@@ -73,9 +73,9 @@ export function DateField({ id, label, value, min, max, disabled, alignRight, fo
   )
 }
 
-const PAYMENTS: SimplePayment[] = ['Cash', 'GCash']
+const PAYMENTS: SimplePayment[] = ['Cash']
 
-// Cash / GCash switch.
+// Cash switch (the only direct payment method).
 export function PaymentToggle({ value, onChange }: { value: SimplePayment; onChange: (p: SimplePayment) => void }) {
   return (
     <div className="grid grid-cols-2 overflow-hidden rounded-lg bg-gray-100" role="group" aria-label="Payment method">
@@ -91,6 +91,15 @@ export function PaymentToggle({ value, onChange }: { value: SimplePayment; onCha
         </button>
       ))}
     </div>
+  )
+}
+
+// Optional e-payment (GCash) reference number, shown next to the Cash payment.
+export function ReferenceField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label="Reference No. (optional)" htmlFor={id}>
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} maxLength={30} placeholder="e.g. GCash reference no." className={inputClass} />
+    </Field>
   )
 }
 

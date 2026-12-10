@@ -11,7 +11,7 @@ const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))
 
 export const AUDIT_DAYS = 30 // the log shows the last 30 days
 
-const BOOKING_UNITS = new Set(['hostel', 'avr', 'smog', 'mesc', 'tsac'])
+const BOOKING_UNITS = new Set(['hostel', 'avr', 'sinag', 'mesc', 'tsac'])
 
 // Later: GET /api/admin/audit-log?days=30
 export async function getAuditLog(): Promise<{ entries: AuditEntry[]; units: number }> {

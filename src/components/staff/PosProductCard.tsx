@@ -20,20 +20,19 @@ export default function PosProductCard({ product, onAdd }: PosProductCardProps) 
   const left = size && product.sizeStock ? (product.sizeStock[size] ?? 0) : product.stock
 
   return (
-    <article className="relative rounded-xl bg-white p-3 shadow-[0_4px_4px_rgba(0,0,0,0.15)]">
-      <span className="absolute left-0 top-0 rounded-br-xl rounded-tl-xl bg-navy px-2.5 py-1 text-[9px] font-bold text-white">{peso(product.price)}</span>
-
-      <div className="flex h-28 items-center justify-center pt-3">
-        <img src={product.image} alt="" className="h-full object-contain" />
+    <article className="rounded-2xl bg-white p-2.5 shadow-[0_4px_4px_rgba(0,0,0,0.15)]">
+      <div className="relative flex aspect-[16/10] items-center justify-center rounded-xl bg-[#f4f5fb] p-3">
+        <span className="absolute left-2 top-2 rounded-md bg-navy px-2 py-0.5 text-[9px] font-bold text-white">{peso(product.price)}</span>
+        <img src={product.image} alt="" className="max-h-full max-w-full object-contain" />
       </div>
 
-      <div className="mt-1 flex items-baseline justify-between gap-2">
+      <div className="mt-2.5 flex items-baseline justify-between gap-2">
         <h3 className="truncate text-xs font-extrabold text-gray-900">{product.name}</h3>
-        <span className={`shrink-0 text-[9px] font-bold ${product.stock <= LOW ? 'text-red-600' : 'text-green-600'}`}>{product.stock} Stock</span>
+        <span className={`shrink-0 text-[10px] font-bold ${product.stock <= LOW ? 'text-red-600' : 'text-green-600'}`}>{product.stock} Stock</span>
       </div>
 
       {product.sizes && (
-        <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Size">
+        <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Size">
           {product.sizes.map((s) => {
             const out = (product.sizeStock?.[s] ?? 0) <= 0
             return (
@@ -43,8 +42,8 @@ export default function PosProductCard({ product, onAdd }: PosProductCardProps) 
                 disabled={out}
                 aria-pressed={size === s}
                 onClick={() => setSize(s)}
-                className={`h-5 min-w-7 flex-1 rounded text-[8px] font-bold transition ${
-                  size === s ? 'bg-gold text-navy' : out ? 'bg-gray-100 text-gray-300 line-through' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                className={`h-5 min-w-7 flex-1 rounded-md border text-[8px] font-bold transition ${
+                  size === s ? 'border-gold bg-gold text-navy' : out ? 'border-gray-100 bg-gray-50 text-gray-300 line-through' : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 {s}
@@ -58,7 +57,7 @@ export default function PosProductCard({ product, onAdd }: PosProductCardProps) 
         type="button"
         disabled={left <= 0}
         onClick={() => onAdd(product, size)}
-        className="mt-2 w-full rounded-md border border-gray-300 py-1.5 text-[10px] font-bold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-2.5 w-full rounded-lg border border-gray-200 bg-[#f4f5fb] py-1.5 text-[10px] font-bold text-gray-800 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {left <= 0 ? 'Out of stock' : '+ Add'}
       </button>

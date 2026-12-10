@@ -14,7 +14,7 @@ import { identify } from '../lib/audit'
 import { mockStaffAccounts } from './staffAccounts'
 import { mockAuditLog } from './staffAudit'
 
-const KEY = 'sims-staff-db-v3'
+const KEY = 'sims-staff-db-v6'
 const DAYS = 190 // how far back the sample transactions go
 
 export interface TxnLine {
@@ -105,7 +105,7 @@ const GUESTS = ['Prof. Juan Reyes', 'Dr. Maria Reyes', 'CSM Student Council', 'C
 const VENDORS = ['Rosa Flores', 'Aling Nena Store', 'Kuya Bert Snacks', 'Campus Print Shop']
 
 // average transactions per day (halved on weekends)
-const PER_DAY: Record<string, number> = { panika: 3, hatchery: 2.5, hostel: 1.2, dormitory: 1, 'staff-house': 0.8, vendors: 0.3, avr: 0.12, smog: 0.06, mesc: 0.06, tsac: 0.1 }
+const PER_DAY: Record<string, number> = { panika: 4.5, hatchery: 3.5, hostel: 1.8, dormitory: 1.5, 'staff-house': 1.2, vendors: 0.5, avr: 0.2, sinag: 0.1, mesc: 0.1, tsac: 0.15 }
 
 type Seedless = Omit<Db, 'txns' | 'counters'>
 
@@ -158,7 +158,7 @@ function seedTxns(d: Seedless): Omit<Txn, 'id'>[] {
         const at = `${date}T${pad(8 + Math.floor(r('h') * 9))}:${pad(Math.floor(r('m') * 60))}`
         if (at > now) continue
         const staff = pick(STAFF, r('s')) as string
-        const cashOrG = (g: number): HistoryPayment => (r('p') < g ? 'GCash' : 'Cash')
+        const cashOrG = (_g: number): HistoryPayment => 'Cash'
         const mk = (t: Omit<Txn, 'id' | 'at' | 'staff'>) => out.push({ at, staff, ...t })
 
         if (unitId === 'panika') {
@@ -166,7 +166,7 @@ function seedTxns(d: Seedless): Omit<Txn, 'id'>[] {
           if (!v) continue
           const qty = r('q') < 0.15 ? 2 : 1
           const p = r('p')
-          const payment: HistoryPayment = p < 0.15 ? 'Salary Deduction' : p < 0.5 ? 'GCash' : 'Cash'
+          const payment: HistoryPayment = p < 0.15 ? 'Salary Deduction' : 'Cash'
           const who = payment === 'Salary Deduction' ? pick(employees, r('w')) : r('w') < 0.4 ? pick(byHome('panika'), r('w2')) : undefined
           mk({
             unitId,
@@ -261,15 +261,15 @@ function seedTxns(d: Seedless): Omit<Txn, 'id'>[] {
       lines: [{ label: items, sub: `Qty ${qty}`, amount }],
     })
   maria('2026-11-17', '10:42', 'panika', '3 meal coupons', 3, 'Cash', 450, 'Coupon event', 0)
-  maria('2026-11-15', '14:18', 'hatchery', '20 trays of eggs', 20, 'GCash', 1200, 'Purchase', 1)
+  maria('2026-11-15', '14:18', 'hatchery', '8 kg grow-out tilapia', 8, 'Cash', 1200, 'Purchase', 1)
   maria('2026-11-12', '09:05', 'staff-house', 'Recognition award', 1, 'Salary Deduction', 800, 'Award', 2)
   maria('2026-10-28', '11:20', 'hostel', 'Room accommodation', 1, 'Cash', 600, 'Purchase', 0)
-  maria('2026-10-09', '15:45', 'dormitory', 'Dormitory rental', 1, 'GCash', 500, 'Purchase', 1)
+  maria('2026-10-09', '15:45', 'dormitory', 'Dormitory rental', 1, 'Cash', 500, 'Purchase', 1)
   maria('2026-09-22', '09:30', 'staff-house', 'Monthly lodging payment', 1, 'Salary Deduction', 1000, 'Purchase', 2)
   maria('2026-08-18', '12:10', 'vendors', 'Stall service payment', 1, 'Cash', 350, 'Purchase', 0)
   maria('2026-07-24', '10:15', 'panika', '3 meal coupons', 3, 'Cash', 450, 'Purchase', 1)
   maria('2026-06-11', '08:30', 'hatchery', 'Hatchery produce', 4, 'Cash', 400, 'Purchase', 2)
-  maria('2026-05-07', '13:25', 'dormitory', 'Dormitory rental', 1, 'GCash', 500, 'Purchase', 0)
+  maria('2026-05-07', '13:25', 'dormitory', 'Dormitory rental', 1, 'Cash', 500, 'Purchase', 0)
   maria('2026-03-19', '16:05', 'hostel', 'Room accommodation', 1, 'Cash', 700, 'Purchase', 1)
   maria('2026-01-23', '11:40', 'vendors', 'Stall service payment', 1, 'Cash', 500, 'Purchase', 2)
 

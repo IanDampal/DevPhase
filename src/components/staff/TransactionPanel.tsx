@@ -7,8 +7,8 @@ export const TAX_RATE = 0 // no tax for now. Change here if the university needs
 export interface CheckoutState {
   buyerType: BuyerType
   employeeName: string
-  employeeId: string
   paymentMethod: PaymentMethod
+  reference: string
 }
 
 interface TransactionPanelProps {
@@ -112,16 +112,10 @@ export default function TransactionPanel({ lines, checkout, accepted, error, suc
       </div>
 
       {employee && (
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <label className="text-[11px] font-bold text-gray-600">
-            Employee Name
-            <input value={checkout.employeeName} onChange={(e) => onCheckout({ employeeName: e.target.value })} placeholder="Enter employee name" className={inputClass} />
-          </label>
-          <label className="text-[11px] font-bold text-gray-600">
-            Employee ID #
-            <input value={checkout.employeeId} onChange={(e) => onCheckout({ employeeId: e.target.value })} placeholder="Enter employee ID" className={inputClass} />
-          </label>
-        </div>
+        <label className="mt-2 block text-[11px] font-bold text-gray-600">
+          Employee Name
+          <input value={checkout.employeeName} onChange={(e) => onCheckout({ employeeName: e.target.value })} placeholder="Enter employee name" className={inputClass} />
+        </label>
       )}
 
       <label className="mt-4 block text-[11px] font-bold text-gray-600">
@@ -141,6 +135,13 @@ export default function TransactionPanel({ lines, checkout, accepted, error, suc
           <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-500" />
         </span>
       </label>
+
+      {!invoice && (
+        <label className="mt-3 block text-[11px] font-bold text-gray-600">
+          Reference No. (optional)
+          <input value={checkout.reference} onChange={(e) => onCheckout({ reference: e.target.value })} maxLength={30} placeholder="e.g. GCash reference no." className={inputClass} />
+        </label>
+      )}
 
       {invoice && <p className="mt-2 rounded-md bg-[#fff6c9] px-2.5 py-1.5 text-[9px] font-bold text-[#8a6d00]">Issues Official Charge Invoice</p>}
 

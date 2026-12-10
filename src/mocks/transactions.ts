@@ -8,8 +8,8 @@ export const UNIT = { code: 'EESU', name: 'Economic Enterprise and Services Unit
 export const UNITS = [UNIT, { code: 'FMU', name: 'Facilities Management Unit' }]
 
 export const mockEnterprises: Enterprise[] = [
-  { id: 'panika', label: 'PANIKA', name: 'Panika Hub', workflow: 'pos', payments: ['Cash', 'GCash', 'Salary Deduction'] },
-  { id: 'hatchery', label: 'HATCHERY', name: 'Hatchery', workflow: 'logging', payments: ['Cash', 'GCash'] },
+  { id: 'panika', label: 'PANIKA', name: 'Panika Hub', workflow: 'pos', payments: ['Cash', 'Salary Deduction'] },
+  { id: 'hatchery', label: 'HATCHERY', name: 'Hatchery', workflow: 'logging', payments: ['Cash'] },
 ]
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']

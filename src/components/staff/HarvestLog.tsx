@@ -4,7 +4,7 @@ import { MONTHS, toISO } from '../../lib/dateRange'
 import { peso } from '../../lib/format'
 import { formatDMY, formatDayMonth, trimNumber } from '../../lib/staffFormat'
 import type { Enterprise, HarvestEntry, LogProduct, SimplePayment } from '../../types'
-import { DateField, Field, inputClass, labelClass, PaymentToggle, SelectBox } from './FormBits'
+import { DateField, Field, inputClass, labelClass, PaymentToggle, ReferenceField, SelectBox } from './FormBits'
 
 const UNITS = ['kg', 'pcs', 'pack', 'box']
 
@@ -20,6 +20,7 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
   const [productPick, setProductPick] = useState('') // product id as text, '' = first product
   const [productText, setProductText] = useState('') // used when the enterprise has no product list
   const [qty, setQty] = useState('')
+  const [reference, setReference] = useState('')
   const [unitPick, setUnitPick] = useState<string | null>(null) // null = the product's own unit
   const [pricePick, setPricePick] = useState<string | null>(null) // null = the product's own price
   const [payment, setPayment] = useState<SimplePayment>('Cash')
@@ -77,10 +78,11 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
     if (!Number.isFinite(priceNum) || priceNum < 0 || priceText.trim() === '') return setError('Please enter a valid unit price.')
     setSending(true)
     try {
-      const saved = await submitHarvest({ enterpriseId: enterprise.id, date, customer, product: name, qty: qtyNum, unit, unitPrice: priceNum, payment })
+      const saved = await submitHarvest({ enterpriseId: enterprise.id, date, customer, product: name, qty: qtyNum, unit, unitPrice: priceNum, payment, reference })
       setEntries((list) => [saved, ...(list ?? [])])
       setCustomer('')
       setQty('')
+      setReference('')
       const inMonth = saved.date.startsWith(monthPrefix)
       setSuccess(`Saved: ${saved.product}, ${peso(saved.amount)}${inMonth ? '.' : ` (recorded under ${MONTHS[Number(saved.date.slice(5, 7)) - 1]} ${saved.date.slice(0, 4)}).`}`)
     } catch (err) {
@@ -163,6 +165,8 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
             <p className={`${labelClass} mb-1`}>Payment Method</p>
             <PaymentToggle value={payment} onChange={setPayment} />
           </div>
+
+          <ReferenceField id="harvest-ref" value={reference} onChange={setReference} />
         </div>
 
         {error && (

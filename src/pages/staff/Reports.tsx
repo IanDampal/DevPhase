@@ -147,10 +147,9 @@ export default function Reports() {
         <style>{PRINT_CSS}</style>
         <p className="hidden text-sm font-extrabold text-gray-900 print:block">EDRMO SIMS — Reports &amp; Turnover Generation</p>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat label="Total Revenue" value={loading ? '--' : peso(t.total)} note={loading ? ' ' : `${t.transactions.toLocaleString()} transactions · ${unitText}`} />
           <Stat label="Cash" value={loading ? '--' : peso(t.cash)} note={loading ? ' ' : `${share(t.cash, t.total)} of total collections`} />
-          <Stat label="GCash" value={loading ? '--' : peso(t.gcash)} note={loading ? ' ' : `${share(t.gcash, t.total)} of total collections`} />
           <Stat label="Salary Deduction" value={loading ? '--' : peso(t.salary)} note={loading ? ' ' : `${share(t.salary, t.total)} of total collections`} />
         </div>
 
@@ -170,7 +169,7 @@ export default function Reports() {
               <thead>
                 <tr className="bg-gray-100 text-[10px] font-bold text-gray-600">
                   <th className="rounded-l-lg px-3 py-2.5">IGP unit</th>
-                  {['Transactions', 'Cash', 'GCash', 'Salary Deduction', 'Total Revenue'].map((h, i, a) => (
+                  {['Transactions', 'Cash', 'Salary Deduction', 'Total Revenue'].map((h, i, a) => (
                     <th key={h} className={`px-3 py-2.5 ${i === a.length - 1 ? 'rounded-r-lg' : ''}`}>
                       {h}
                     </th>
@@ -197,7 +196,6 @@ export default function Reports() {
                     <td className="px-3 py-2.5 font-extrabold text-gray-900">{r.unitName}</td>
                     <td className="px-3 py-2.5 font-semibold">{r.transactions.toLocaleString()}</td>
                     <td className="px-3 py-2.5 font-semibold">{peso(r.cash)}</td>
-                    <td className="px-3 py-2.5 font-semibold">{peso(r.gcash)}</td>
                     <td className="px-3 py-2.5 font-semibold">{peso(r.salary)}</td>
                     <td className="px-3 py-2.5 font-extrabold text-gray-900">{peso(r.total)}</td>
                   </tr>
@@ -207,7 +205,6 @@ export default function Reports() {
                     <td className="px-3 py-3">Total collections</td>
                     <td className="px-3 py-3">{t.transactions.toLocaleString()}</td>
                     <td className="px-3 py-3">{peso(t.cash)}</td>
-                    <td className="px-3 py-3">{peso(t.gcash)}</td>
                     <td className="px-3 py-3">{peso(t.salary)}</td>
                     <td className="px-3 py-3">{peso(t.total)}</td>
                   </tr>
