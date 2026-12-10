@@ -1,5 +1,5 @@
 // MOCK. Saving the profile and changing the password reuse api/account.ts (the same endpoints serve every role).
-export { changePassword, updateProfile } from './Account'
+export { changePassword, updateProfile } from './account'
 import { toISO } from '../lib/dateRange'
 import { addDays } from '../lib/staffFormat'
 import { resetDb, setActor } from '../mocks/staffDb'

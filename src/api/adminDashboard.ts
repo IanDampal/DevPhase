@@ -6,7 +6,6 @@ import { toISO } from '../lib/dateRange'
 import { MONTH_FULL } from '../lib/reportFormat'
 import { isSettled, unitList } from '../lib/txn'
 import { db } from '../mocks/staffDb'
-
 import type { ExecutiveDashboard, OperationalUpdate } from '../types'
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))

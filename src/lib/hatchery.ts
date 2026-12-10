@@ -1,7 +1,7 @@
 import type { HatcheryItem, HatcheryStatus, HatcheryUnit } from '../types'
 
-export const HATCHERY_UNITS: HatcheryUnit[] = ['kg', 'Tray', 'Bag']
-export const HATCHERY_CATEGORIES = ['Fresh Harvest', 'Fingerlings', 'Eggs', 'Feeds']
+export const HATCHERY_UNITS: HatcheryUnit[] = ['kg']
+export const HATCHERY_CATEGORIES = ['Grow-out']
 
 // When an item turns "Limited", by unit. (The wireframe has no field for it, so it comes from the unit.)
 export const DEFAULT_LIMITED_AT: Record<HatcheryUnit, number> = { kg: 20, Tray: 5, Bag: 5 }
