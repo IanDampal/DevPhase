@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- these files also export small helpers used elsewhere */
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid'
 import type { DayStatus } from '../types'
 
@@ -113,4 +114,4 @@ export default function AvailabilityCalendar({
       </ul>
     </section>
   )
-} 
+}

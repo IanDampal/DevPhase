@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- these files also export small helpers used elsewhere */
 import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/24/outline'
 import { ACTION_PILL, ROLE_PILL } from '../../lib/audit'
 import type { AuditEntry } from '../../types'

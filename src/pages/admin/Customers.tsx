@@ -29,7 +29,7 @@ export default function AdminCustomers() {
     }
   }, [])
 
-  const list = accounts ?? []
+  const list = useMemo(() => accounts ?? [], [accounts])
   const q = search.trim().toLowerCase()
   const rows = useMemo(() => {
     const out = list.filter((a) => !q || `${a.id} ${a.name} ${a.email}`.toLowerCase().includes(q))
