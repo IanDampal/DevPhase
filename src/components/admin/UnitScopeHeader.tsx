@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- these files also export small helpers used elsewhere */
 import type { ReactNode } from 'react'
 import { SCOPES, type UnitScope } from '../../lib/unitScope'
 

@@ -33,7 +33,7 @@ export default function AdminStaffAccounts() {
     }
   }, [])
 
-  const list = accounts ?? []
+  const list = useMemo(() => accounts ?? [], [accounts])
   const areas = useMemo(() => Array.from(new Set(list.map((a) => a.area))), [list])
   const q = search.trim().toLowerCase()
   const rows = useMemo(() => {

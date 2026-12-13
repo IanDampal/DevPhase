@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- these files also export small helpers used elsewhere */
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { formatDMY } from '../../lib/staffFormat'
 import type { AdminAccountRow } from '../../types'

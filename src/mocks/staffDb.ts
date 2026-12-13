@@ -158,6 +158,7 @@ function seedTxns(d: Seedless): Omit<Txn, 'id'>[] {
         const at = `${date}T${pad(8 + Math.floor(r('h') * 9))}:${pad(Math.floor(r('m') * 60))}`
         if (at > now) continue
         const staff = pick(STAFF, r('s')) as string
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const cashOrG = (_g: number): HistoryPayment => 'Cash'
         const mk = (t: Omit<Txn, 'id' | 'at' | 'staff'>) => out.push({ at, staff, ...t })
 

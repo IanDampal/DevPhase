@@ -10,14 +10,17 @@ interface DailyTurnoverCardProps {
   uncollected: number
 }
 
-export default function DailyTurnoverCard({ dayLabel, scopeLabel, turnover, transactions, unitsWithSales, unitsCollected, uncollected }: DailyTurnoverCardProps) {
-  const reconciled = uncollected === 0
-  const Stat = ({ label, value }: { label: string; value: string }) => (
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
     <div>
       <p className="text-[9px] font-semibold text-gray-500">{label}</p>
       <p className="mt-0.5 text-xl font-extrabold text-gray-900">{value}</p>
     </div>
   )
+}
+
+export default function DailyTurnoverCard({ dayLabel, scopeLabel, turnover, transactions, unitsWithSales, unitsCollected, uncollected }: DailyTurnoverCardProps) {
+  const reconciled = uncollected === 0
   return (
     <section className="flex flex-col rounded-2xl bg-white p-4 shadow-[0_4px_4px_rgba(0,0,0,0.15)]" aria-label="Daily turnover summary">
       <div className="flex items-start justify-between gap-2">
