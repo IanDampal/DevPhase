@@ -10,4 +10,7 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
+  build: {
+    chunkSizeWarningLimit: 800, // in kB; hides the 500 kB warning
+  },
 })
