@@ -12,7 +12,7 @@ import type { Product, ProductCategory } from '../types'
 const TABS: { id: ProductCategory; label: string }[] = [
   { id: 'panika', label: 'Panika' },
   { id: 'hatchery', label: 'Hatchery' },
-  { id: 'hostel', label: 'Hostel' },
+  { id: 'hostel', label: 'Facilities' },
 ]
 
 export default function Catalog() {
@@ -42,9 +42,13 @@ export default function Catalog() {
 
   return (
     <div className="px-4 pt-5">
-      <header className="flex items-center justify-between">
-        <TabPills tabs={TABS} active={tab} onChange={changeTab} />
-        <NotificationBell />
+      <header>
+        <div className="flex justify-end">
+          <NotificationBell />
+        </div>
+        <div className="mt-3 border-b border-gray-200 pb-3">
+          <TabPills tabs={TABS} active={tab} onChange={changeTab} />
+        </div>
       </header>
 
       {tab === 'panika' ? (

@@ -6,7 +6,7 @@ import PosProductCard from './PosProductCard'
 import TransactionPanel, { type CheckoutState } from './TransactionPanel'
 import type { CartLine, Enterprise, PosProduct } from '../../types'
 
-const EMPTY_CHECKOUT: CheckoutState = { buyerType: 'employee', employeeName: '', paymentMethod: 'Salary Deduction', reference: '' }
+const EMPTY_CHECKOUT: CheckoutState = { customerName: '', customerEmail: '', reference: '' }
 
 // EESU side of the transaction page: enterprise tabs, then either the POS (products + cart) or the sales figure log.
 export default function EesuTransaction({ search }: { search: string }) {
@@ -69,8 +69,6 @@ export default function EesuTransaction({ search }: { search: string }) {
     setActiveId(next.id)
     setError('')
     setSuccess('')
-    // keep the payment method valid for this enterprise
-    if (!next.payments.includes(checkout.paymentMethod)) setCheckout({ ...checkout, paymentMethod: next.payments[0] ?? 'Cash' })
   }
 
   function handleAdd(product: PosProduct, size?: string) {
@@ -93,21 +91,21 @@ export default function EesuTransaction({ search }: { search: string }) {
     if (!active) return
     setError('')
     setSuccess('')
-    if (checkout.buyerType === 'employee' && !checkout.employeeName.trim()) {
-      return setError('Please enter the employee name.')
-    }
+    const email = checkout.customerEmail.trim()
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Please enter a valid email address, or leave it blank.")
     setSending(true)
     try {
       const result = await submitTransaction({
         enterpriseId: active.id,
         items: lines.map((l) => ({ productId: l.productId, size: l.size, qty: l.qty })),
-        buyerType: checkout.buyerType,
-        employeeName: checkout.employeeName.trim() || undefined,
-        paymentMethod: checkout.paymentMethod,
+        buyerType: 'student-guest',
+        customerName: checkout.customerName.trim() || undefined,
+        customerEmail: email || undefined,
+        paymentMethod: 'Cash',
         reference: checkout.reference,
       })
       setCarts((c) => ({ ...c, [active.id]: [] }))
-      setCheckout({ ...checkout, employeeName: '', reference: '' })
+      setCheckout(EMPTY_CHECKOUT)
       setSuccess(`${result.kind} ${result.receiptNo} issued.`)
       getPosProducts(active.id).then(setProducts) // the sold units are now out of stock
     } catch (err) {
@@ -119,7 +117,7 @@ export default function EesuTransaction({ search }: { search: string }) {
 
   function handleCancel() {
     setLines([])
-    setCheckout({ ...EMPTY_CHECKOUT, paymentMethod: active?.payments.includes('Salary Deduction') ? 'Salary Deduction' : (active?.payments[0] ?? 'Cash') })
+    setCheckout(EMPTY_CHECKOUT)
   }
 
   const tabs = (
@@ -150,8 +148,8 @@ export default function EesuTransaction({ search }: { search: string }) {
           <HarvestLog key={active.id} enterprise={active} />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_440px]">
-          <section>
+        <div className="grid gap-4 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[34rem] lg:grid-cols-[1fr_32rem]">
+          <section className="flex min-w-0 flex-col lg:min-h-0">
             {tabs}
 
             <div className="mt-3 flex items-center justify-between">
@@ -163,7 +161,7 @@ export default function EesuTransaction({ search }: { search: string }) {
               )}
             </div>
 
-            <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-4">
+            <div className="mt-2 grid grid-cols-2 gap-4 lg:min-h-0 lg:flex-1 lg:content-start lg:overflow-y-auto lg:p-1 lg:pb-4">
               {!products && <p className="col-span-full py-10 text-center text-sm font-semibold text-gray-500">Loading products...</p>}
               {visible.map((p) => (
                 <PosProductCard key={`${activeId}-${p.id}`} product={p} onAdd={handleAdd} />
@@ -174,11 +172,10 @@ export default function EesuTransaction({ search }: { search: string }) {
             </div>
           </section>
 
-          <div className="min-w-0">
+          <div className="min-w-0 lg:h-full lg:min-h-0">
             <TransactionPanel
               lines={lines}
               checkout={checkout}
-              accepted={active?.payments ?? ['Cash']}
               error={error}
               success={success}
               sending={sending}

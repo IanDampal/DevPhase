@@ -10,7 +10,7 @@ import type { Product, ProductCategory } from '../types'
 const TABS: { id: ProductCategory; label: string }[] = [
   { id: 'panika', label: 'Panika' },
   { id: 'hatchery', label: 'Hatchery' },
-  { id: 'hostel', label: 'Hostel' },
+  { id: 'hostel', label: 'Facilities' },
 ]
 
 export default function Favorites() {

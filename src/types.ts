@@ -274,13 +274,15 @@ export interface TransactionInput {
   buyerType: BuyerType
   employeeName?: string
   employeeId?: string
+  customerName?: string // who bought (walk-in customers can be left blank)
+  customerEmail?: string // used to find the registered account and to send the invoice
   paymentMethod: PaymentMethod
   reference?: string // e-payment (GCash) reference number, optional
 }
 
 export interface TransactionResult {
   receiptNo: string
-  kind: 'Charge Invoice' | 'Official Receipt'
+  kind: 'Charge Invoice' | 'Official Receipt' | 'Temporary Invoice'
   total: number
 }
 

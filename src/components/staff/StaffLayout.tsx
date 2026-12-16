@@ -1,5 +1,4 @@
 import { Outlet } from 'react-router-dom'
-import bg from '../../assets/Background.png'
 import StaffSidebar from './StaffSidebar'
 
 // Shell for every staff page: navy menu on the left, textured background on the right.
@@ -10,7 +9,6 @@ export default function StaffLayout() {
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${bg})` }}
       />
       <StaffSidebar />
       <main className="relative z-10 min-h-dvh pl-16 lg:pl-44">
