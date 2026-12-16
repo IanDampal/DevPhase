@@ -3,9 +3,9 @@ import { ArrowUpTrayIcon, ChevronDownIcon, XMarkIcon } from '@heroicons/react/24
 import { createProduct } from '../../api/staffInventory'
 import type { Enterprise, InventoryVariant } from '../../types'
 
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'N/A']
 const MAX_PHOTO = 5 * 1024 * 1024
-const inputClass = 'mt-1 h-10 w-full rounded-lg bg-gray-100 px-3 text-xs font-semibold text-gray-800 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-brand'
+const inputClass = 'mt-1 h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 outline-none placeholder:font-medium placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/30'
 const hintClass = 'mt-0.5 text-[9px] font-medium text-gray-400'
 
 interface AddProductModalProps {
@@ -70,7 +70,7 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
     if (price.trim() === '' || !Number.isFinite(priceNum) || priceNum < 0) return setError('Please enter the unit price.')
     setSending(true)
     try {
-      const created = await createProduct({ hubId, name, color, sku, size: size || undefined, stock: stockNum, reorderPoint: reorderNum, price: priceNum, image: photo || undefined })
+      const created = await createProduct({ hubId, name, color, sku, size: size && size !== 'N/A' ? size : undefined, stock: stockNum, reorderPoint: reorderNum, price: priceNum, image: photo || undefined })
       onAdded(created)
       onClose()
     } catch (err) {
@@ -81,18 +81,19 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form role="dialog" aria-modal="true" aria-labelledby="add-product-title" onSubmit={handleSubmit} className="relative max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+      <form role="dialog" aria-modal="true" aria-labelledby="add-product-title" onSubmit={handleSubmit} className="relative max-h-[94dvh] w-full max-w-[38rem] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-5 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
           <XMarkIcon className="h-4 w-4" />
         </button>
 
         <h2 id="add-product-title" className="text-lg font-extrabold text-navy">
           Add New Product
         </h2>
-        <p className="text-[11px] font-medium text-gray-500">Create a new merchandise or hatchery item variant.</p>
+        <p className="text-[11px] font-medium text-gray-500">Create a new merchandise or hatchery item variant</p>
+        <hr className="mt-4 border-gray-200" />
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-[13rem_1fr]">
-          <div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-[9.75rem_1fr]">
+          <div className="flex flex-col">
             <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="sr-only" aria-label="Product photo" onChange={(e) => takeFile(e.target.files?.[0])} />
             <button
               type="button"
@@ -103,13 +104,13 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
               }}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
-              className={`flex h-48 w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed px-3 text-center transition ${dragging ? 'border-brand bg-brand/5' : 'border-gray-300 bg-gray-50 hover:bg-gray-100'}`}
+              className={`flex min-h-36 w-full flex-1 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed px-3 text-center transition ${dragging ? 'border-brand bg-brand/5' : 'border-gray-300 bg-white hover:bg-gray-50'}`}
             >
               {photo ? (
                 <img src={photo} alt="Product preview" className="h-full w-full object-contain" />
               ) : (
                 <>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
                     <ArrowUpTrayIcon className="h-4 w-4 text-navy" />
                   </span>
                   <span className="text-xs font-extrabold text-navy">Upload Product Photo</span>
@@ -118,10 +119,10 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
                 </>
               )}
             </button>
-            <p className={hintClass}>{photoName ? `${photoName} · click to change` : 'A clear photo helps staff identify the product.'}</p>
+            <p className={hintClass}>{photoName ? `${photoName} · click to change` : 'A clear photo helps identify your product.'}</p>
           </div>
 
-          <div className="space-y-3">
+          <div className="grid grid-cols-2 content-start gap-x-3 gap-y-3">
             <div>
               <label htmlFor="ap-name" className="block text-[11px] font-extrabold text-gray-800">
                 Product Name
@@ -133,52 +134,50 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
                 Hub / Category
               </label>
               <div className="relative">
-<select id="ap-hub" value={hubId} onChange={(e) => setHubId(e.target.value)} className={`${inputClass} appearance-none pr-8`}>
-                {hubs.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-<ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3 w-3 -translate-y-1/2 text-gray-500" />
-</div>
+                <select id="ap-hub" value={hubId} onChange={(e) => setHubId(e.target.value)} className={`${inputClass} appearance-none pr-8`}>
+                  {hubs.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3 w-3 -translate-y-1/2 text-gray-500" />
+              </div>
               <p className={hintClass}>Choose which hub sells this item.</p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="ap-sku" className="block text-[11px] font-extrabold text-gray-800">
-                  SKU Code
-                </label>
-                <input id="ap-sku" value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} placeholder="e.g., VJ-MC-XL" className={inputClass} />
-                <p className={hintClass}>Use a unique code for each product variant.</p>
-              </div>
-              <div>
-                <label htmlFor="ap-color" className="block text-[11px] font-extrabold text-gray-800">
-                  Color / Variant
-                </label>
-                <input id="ap-color" value={color} onChange={(e) => setColor(e.target.value)} placeholder="e.g., Maroon / Classic" className={inputClass} />
-              </div>
+            <div>
+              <label htmlFor="ap-sku" className="block text-[11px] font-extrabold text-gray-800">
+                SKU Code
+              </label>
+              <input id="ap-sku" value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} placeholder="e.g., VJ-MC-XL" className={inputClass} />
+              <p className={hintClass}>Use a unique code for each product variant.</p>
+            </div>
+            <div>
+              <label htmlFor="ap-color" className="block text-[11px] font-extrabold text-gray-800">
+                Color / Variant
+              </label>
+              <input id="ap-color" value={color} onChange={(e) => setColor(e.target.value)} placeholder="e.g., Maroon / Classic" className={inputClass} />
             </div>
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
             <label htmlFor="ap-size" className="block text-[11px] font-extrabold text-gray-800">
               Size
             </label>
             <div className="relative">
-<select id="ap-size" value={size} onChange={(e) => setSize(e.target.value)} className={`${inputClass} appearance-none pr-8`}>
-              <option value="">No size</option>
-              {SIZES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-<ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3 w-3 -translate-y-1/2 text-gray-500" />
-</div>
-            <p className={hintClass}>Leave as "No size" for items without sizes.</p>
+              <select id="ap-size" value={size} onChange={(e) => setSize(e.target.value)} className={`${inputClass} appearance-none pr-8 ${size ? '' : '!text-gray-400'}`}>
+                <option value="">Select size</option>
+                {SIZES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3 w-3 -translate-y-1/2 text-gray-500" />
+            </div>
+            <p className={hintClass}>XS, S, M, L, XL, N/A</p>
           </div>
           <div>
             <label htmlFor="ap-stock" className="block text-[11px] font-extrabold text-gray-800">
@@ -209,7 +208,8 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
           </p>
         )}
 
-        <div className="mt-5 flex justify-end gap-3">
+        <hr className="mt-5 border-gray-200" />
+        <div className="mt-4 flex justify-end gap-3">
           <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-6 py-2.5 text-xs font-bold text-gray-700 transition hover:bg-gray-50">
             Cancel
           </button>

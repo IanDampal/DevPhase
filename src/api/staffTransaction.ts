@@ -91,11 +91,12 @@ export async function submitTransaction(input: TransactionInput): Promise<Transa
   }
   for (const [v, qty] of need) v.stock -= qty
   const total = lines.reduce((s, l) => s + l.amount, 0)
-  const employee = input.buyerType === 'employee'
-  const who = employee ? findCustomer(d, input.employeeName ?? '', input.employeeId) : undefined
+  const typedName = (input.customerName ?? input.employeeName ?? '').trim()
+  const email = input.customerEmail?.trim().toLowerCase()
+  const who = findCustomer(d, typedName, input.employeeId) ?? (email ? d.customers.find((c) => c.email.toLowerCase() === email) : undefined)
   const t = addTxn({
     unitId: input.enterpriseId,
-    customer: employee ? (input.employeeName ?? '').trim() : '',
+    customer: typedName || who?.name || '',
     customerId: who?.id,
     payment: input.paymentMethod,
     reference: input.paymentMethod === 'Salary Deduction' ? undefined : input.reference?.trim() || undefined,
@@ -106,7 +107,7 @@ export async function submitTransaction(input: TransactionInput): Promise<Transa
     lines,
   })
   save()
-  return { receiptNo: t.id, kind: input.paymentMethod === 'Salary Deduction' ? 'Charge Invoice' : 'Official Receipt', total }
+  return { receiptNo: t.id, kind: input.paymentMethod === 'Salary Deduction' ? 'Charge Invoice' : 'Temporary Invoice', total }
 }
 
 // ---- Sales figure logging (Hatchery) ----

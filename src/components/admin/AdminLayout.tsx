@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { setStaffActor } from '../../api/staffAccount'
-import bg from '../../assets/Background.png'
 import { useAuth } from '../../context/auth'
 import AdminSidebar from './AdminSidebar'
 
@@ -14,7 +13,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-[#f4f2ec]">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${bg})` }} />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" />
       <AdminSidebar />
       <main className="relative z-10 min-h-dvh pl-16 lg:pl-44">
         <div className="mx-auto max-w-[1400px] p-4 lg:p-6">

@@ -6,6 +6,7 @@ import AddProductModal from '../../components/staff/AddProductModal'
 import HatcheryInventory from '../../components/staff/HatcheryInventory'
 import InventoryTable from '../../components/staff/InventoryTable'
 import ManageStockModal from '../../components/staff/ManageStockModal'
+import QrLabelsModal from '../../components/staff/QrLabelsModal'
 import { requestedItemIds } from '../../api/staffDashboard'
 import RestockRequestModal from '../../components/staff/RestockRequestModal'
 import StaffTopBar from '../../components/staff/StaffTopBar'
@@ -31,6 +32,7 @@ export default function Inventory() {
   const [data, setData] = useState<{ hubId: string; list: InventoryVariant[] } | null>(null)
   const [search, setSearch] = useState('')
   const [addOpen, setAddOpen] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false)
   const [manageFor, setManageFor] = useState<InventoryVariant | null>(null)
   const [requestFor, setRequestFor] = useState<InventoryVariant | 'any' | null>(null)
   const [notice, setNotice] = useState('')
@@ -76,6 +78,7 @@ export default function Inventory() {
     if (id === hubId) return
     setHubId(id)
     setHatcheryModal(null)
+    setQrOpen(false)
     setSearch('')
   }
 
@@ -111,6 +114,9 @@ export default function Inventory() {
           </div>
         ) : (
           <div className="flex items-center gap-2">
+            <button type="button" disabled={!variants || variants.length === 0} onClick={() => setQrOpen(true)} className="rounded-full bg-white px-5 py-2 text-[11px] font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50">
+              Generate QR
+            </button>
             <button type="button" disabled={!variants || variants.length === 0} onClick={() => setRequestFor('any')} className="rounded-full bg-white px-5 py-2 text-[11px] font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50">
               Request stock
             </button>
@@ -171,6 +177,14 @@ export default function Inventory() {
             setRequested(requestedItemIds())
             setNotice(`Stock updated: ${label(v)} (${v.sku}) now has ${v.stock} in stock.`)
           }}
+        />
+      )}
+
+      {qrOpen && variants && (
+        <QrLabelsModal
+          variants={variants}
+          onClose={() => setQrOpen(false)}
+          onPrinted={(n) => setNotice(`QR labels ready: ${n} ${n === 1 ? 'label' : 'labels'} sent to the print page.`)}
         />
       )}
 
