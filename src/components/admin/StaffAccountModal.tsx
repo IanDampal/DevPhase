@@ -54,10 +54,10 @@ export default function StaffAccountModal({ account, onClose, onSaved }: { accou
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
           <XMarkIcon className="h-4 w-4" />
         </button>
-        <h2 id="sa-title" className="text-lg font-extrabold text-navy">
+        <h2 id="sa-title" className="text-lg font-extrabold text-gray-900">
           {editing ? 'Edit Staff Account' : 'Add Staff Account'}
         </h2>
-        <p className="text-[10px] font-medium text-gray-500">{editing ? 'Update this person’s details, role and IGP unit.' : 'Create a new system user and assign their role and IGP unit.'}</p>
+        <p className="text-[11px] font-medium text-gray-500">{editing ? 'Update this person’s details, role and IGP unit.' : 'Create a new system user and assign their role and IGP unit.'}</p>
 
         <div className="mt-4 space-y-3">
           <label className="block text-[10px] font-bold text-gray-700">

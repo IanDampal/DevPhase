@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { getHarvestEntries, getLogProducts, submitHarvest } from '../../api/staffTransaction'
-import { MONTHS, toISO } from '../../lib/dateRange'
+import { toISO } from '../../lib/dateRange'
 import { peso } from '../../lib/format'
 import { formatDMY, formatDayMonth, trimNumber } from '../../lib/staffFormat'
-import type { Enterprise, HarvestEntry, LogProduct, SimplePayment } from '../../types'
-import { DateField, Field, inputClass, labelClass, PaymentToggle, ReferenceField, SelectBox } from './FormBits'
+import type { Enterprise, HarvestEntry, HarvestPayment, LogProduct } from '../../types'
+import { DateField, Field, inputClass, labelClass, SelectBox } from './FormBits'
 
 const UNITS = ['kg', 'pcs', 'pack', 'box']
+const FILTERS = ['All Method', 'Cash', 'Credit'] as const
 
-// "Sales figure logging" screen: record a sale (no receipt) and see this month's figures.
+// "Sales figure logging" screen: record a sale (no receipt) and see the figures for the chosen day (today to begin with).
 export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
   const today = toISO(new Date())
   const year = new Date().getFullYear()
@@ -20,10 +21,10 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
   const [productPick, setProductPick] = useState('') // product id as text, '' = first product
   const [productText, setProductText] = useState('') // used when the enterprise has no product list
   const [qty, setQty] = useState('')
-  const [reference, setReference] = useState('')
   const [unitPick, setUnitPick] = useState<string | null>(null) // null = the product's own unit
   const [pricePick, setPricePick] = useState<string | null>(null) // null = the product's own price
-  const [payment, setPayment] = useState<SimplePayment>('Cash')
+  const [payment, setPayment] = useState<HarvestPayment>('Cash')
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All Method')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [sending, setSending] = useState(false)
@@ -54,19 +55,11 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
     setPricePick(null)
   }
 
-  const monthPrefix = today.slice(0, 7)
-  const monthRows = useMemo(
-    () =>
-      (entries ?? [])
-        .filter((e) => e.date.startsWith(monthPrefix))
-        .map((e, i) => ({ e, i }))
-        .sort((a, b) => (a.e.date < b.e.date ? 1 : a.e.date > b.e.date ? -1 : a.i - b.i)) // newest day first, keeping the saved order inside a day
-        .map(({ e }) => e),
-    [entries, monthPrefix],
-  )
-  const todayTotal = monthRows.filter((e) => e.date === today).reduce((sum, e) => sum + e.amount, 0)
-  const todayCount = monthRows.filter((e) => e.date === today).length
-  const unpaid = monthRows.filter((e) => !e.payment).length
+  // The table follows the Date box above it, so staff can look at any day (today to begin with).
+  const dayRows = useMemo(() => (entries ?? []).filter((e) => e.date === date), [entries, date])
+  const shown = dayRows.filter((e) => filter === 'All Method' || e.payment === filter)
+  const dayTotal = shown.reduce((sum, e) => sum + e.amount, 0)
+  const unrecorded = dayRows.filter((e) => !e.payment).length
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -78,13 +71,11 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
     if (!Number.isFinite(priceNum) || priceNum < 0 || priceText.trim() === '') return setError('Please enter a valid unit price.')
     setSending(true)
     try {
-      const saved = await submitHarvest({ enterpriseId: enterprise.id, date, customer, product: name, qty: qtyNum, unit, unitPrice: priceNum, payment, reference })
+      const saved = await submitHarvest({ enterpriseId: enterprise.id, date, customer, product: name, qty: qtyNum, unit, unitPrice: priceNum, payment })
       setEntries((list) => [saved, ...(list ?? [])])
       setCustomer('')
       setQty('')
-      setReference('')
-      const inMonth = saved.date.startsWith(monthPrefix)
-      setSuccess(`Saved: ${saved.product}, ${peso(saved.amount)}${inMonth ? '.' : ` (recorded under ${MONTHS[Number(saved.date.slice(5, 7)) - 1]} ${saved.date.slice(0, 4)}).`}`)
+      setSuccess(`Saved: ${saved.product}, ${peso(saved.amount)}.`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the figure. Please try again.')
     } finally {
@@ -99,8 +90,9 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
       <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Log harvest sale figure">
         <h2 className="text-lg font-extrabold text-navy">Log Harvest Sale Figure</h2>
         <p className="text-[11px] font-medium text-gray-500">Record a {enterprise.name.toLowerCase()} sale and its payment.</p>
+        <hr className="mt-3 border-gray-200" />
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-3">
           <DateField id="harvest-date" label="Date" value={date} min={`${year - 1}-01-01`} max={today} format={formatDMY} onChange={setDate} />
 
           <Field label="Customer Name" htmlFor="harvest-customer">
@@ -126,18 +118,18 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
               <label htmlFor="harvest-qty" className={labelClass}>
                 Quantity &amp; Unit
               </label>
-              <div className="mt-1 grid grid-cols-[1fr_auto] gap-2">
-                <input id="harvest-qty" type="number" min="0" step="any" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" className={inputClass} />
-                <label className="relative">
+              <div className="mt-1 flex h-9 items-stretch overflow-hidden rounded-lg bg-gray-100 focus-within:ring-2 focus-within:ring-brand">
+                <input id="harvest-qty" type="number" min="0" step="any" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" className="min-w-0 flex-1 bg-transparent px-3 text-[11px] font-semibold text-gray-800 outline-none placeholder:text-gray-400" />
+                <label className="relative flex w-16 items-stretch border-l border-gray-300">
                   <span className="sr-only">Unit</span>
-                  <select value={unit} onChange={(e) => setUnitPick(e.target.value)} className={`${inputClass} w-[4.5rem] appearance-none pr-6`}>
+                  <select value={unit} onChange={(e) => setUnitPick(e.target.value)} className="w-full appearance-none bg-transparent pl-3 pr-5 text-[11px] font-semibold text-gray-800 outline-none">
                     {unitOptions.map((u) => (
                       <option key={u} value={u}>
                         {u}
                       </option>
                     ))}
                   </select>
-                  <svg aria-hidden className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                  <svg aria-hidden className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
                   </svg>
                 </label>
@@ -151,22 +143,27 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
             </Field>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg bg-gray-100 px-3 py-2.5" aria-live="polite">
+          <div className="flex items-center justify-between rounded-lg bg-gray-100 px-3 py-3" aria-live="polite">
             <div>
-              <p className="text-[10px] font-extrabold text-gray-600">Total Amount</p>
+              <p className="text-[10px] font-semibold text-gray-500">Total Amount</p>
               <p className="text-[9px] font-medium text-gray-500">
                 {trimNumber(Number.isFinite(qtyNum) ? qtyNum : 0)} {unit} × {peso(Number.isFinite(priceNum) ? priceNum : 0)}
               </p>
             </div>
-            <p className="text-xl font-extrabold text-navy">{peso(total)}</p>
+            <p className="text-2xl font-extrabold text-navy">{peso(total)}</p>
           </div>
 
           <div>
             <p className={`${labelClass} mb-1`}>Payment Method</p>
-            <PaymentToggle value={payment} onChange={setPayment} />
+            <div className="grid grid-cols-2 overflow-hidden rounded-lg bg-gray-100" role="group" aria-label="Payment method">
+              {(['Cash', 'Credit'] as const).map((p) => (
+                <button key={p} type="button" aria-pressed={payment === p} onClick={() => setPayment(p)} className={`h-9 text-[11px] font-bold transition ${payment === p ? 'rounded-lg bg-navy text-white' : 'text-gray-500 hover:bg-gray-200'}`}>
+                  {p}
+                </button>
+              ))}
+            </div>
+            {payment === 'Credit' && <p className="mt-1 text-[9px] font-medium text-gray-400">Credit: the customer takes the harvest now and pays later.</p>}
           </div>
-
-          <ReferenceField id="harvest-ref" value={reference} onChange={setReference} />
         </div>
 
         {error && (
@@ -185,30 +182,34 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
         </button>
       </form>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Active month harvest figures">
+      <section className="rounded-2xl bg-white p-5 shadow-sm" aria-label="Active daily harvest figures">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-navy">Active Month Harvest Figures</h2>
+            <h2 className="text-lg font-extrabold text-navy">Active Daily Harvest Figures</h2>
             <p className="text-[11px] font-medium text-gray-500">
-              {monthRows.length} recorded {monthRows.length === 1 ? 'sale' : 'sales'}
-              {unpaid > 0 && ` · Payment not recorded for ${unpaid}`}
+              {dayRows.length} recorded {dayRows.length === 1 ? 'sale' : 'sales'}
+              {unrecorded > 0 && ' · — Payment not recorded'}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-[10px] font-bold text-gray-700">
-            {MONTHS[new Date().getMonth()]} {year}
-          </span>
+          <div className="flex shrink-0 gap-2" role="group" aria-label="Filter by payment method">
+            {FILTERS.map((f) => (
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-md px-3 py-1.5 text-[10px] font-bold transition ${filter === f ? 'bg-navy text-white' : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'}`}>
+                {f}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-3 max-h-[28rem] overflow-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-[11px]">
-            <thead className="sticky top-0 bg-white">
-              <tr className="border-b border-gray-200 text-[10px] font-bold text-gray-500">
-                <th className="py-2 pr-2 font-bold">Date</th>
-                <th className="py-2 pr-2 font-bold">Customer</th>
-                <th className="py-2 pr-2 font-bold">Product</th>
-                <th className="py-2 pr-2 font-bold">Qty</th>
-                <th className="py-2 pr-2 font-bold">Payment</th>
-                <th className="py-2 text-right font-bold">Amount (₱)</th>
+        <div className="mt-3 max-h-[26rem] overflow-auto">
+          <table className="w-full min-w-[32rem] border-separate border-spacing-0 text-left text-[11px]">
+            <thead className="sticky top-0 z-10">
+              <tr className="text-[10px] font-bold text-gray-600">
+                <th className="rounded-l-lg bg-gray-100 px-3 py-2.5 font-bold">Date</th>
+                <th className="bg-gray-100 py-2.5 pr-2 font-bold">Customer</th>
+                <th className="bg-gray-100 py-2.5 pr-2 font-bold">Product</th>
+                <th className="bg-gray-100 py-2.5 pr-2 font-bold">Qty</th>
+                <th className="bg-gray-100 py-2.5 pr-2 font-bold">Payment</th>
+                <th className="rounded-r-lg bg-gray-100 px-3 py-2.5 text-right font-bold">Amount (₱)</th>
               </tr>
             </thead>
             <tbody>
@@ -219,37 +220,37 @@ export default function HarvestLog({ enterprise }: { enterprise: Enterprise }) {
                   </td>
                 </tr>
               )}
-              {entries && monthRows.length === 0 && (
+              {entries && shown.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-8 text-center font-semibold text-gray-500">
-                    No sales recorded this month yet.
+                    No harvest sales recorded for {date === today ? 'today' : formatDayMonth(date)} yet.
                   </td>
                 </tr>
               )}
-              {monthRows.map((e) => (
-                <tr key={e.id} className="border-b border-gray-100 font-medium text-gray-700">
-                  <td className="py-3 pr-2 text-[10px] text-gray-500">{formatDayMonth(e.date)}</td>
-                  <td className="py-3 pr-2 font-bold">{e.customer || '--'}</td>
-                  <td className="py-3 pr-2">{e.product}</td>
-                  <td className="py-3 pr-2">
+              {shown.map((e) => (
+                <tr key={e.id} className="font-medium text-gray-700">
+                  <td className="border-b border-gray-100 px-3 py-3 text-[10px] text-gray-600">{formatDayMonth(e.date)}</td>
+                  <td className="border-b border-gray-100 py-3 pr-3 font-semibold">{e.customer || '--'}</td>
+                  <td className="border-b border-gray-100 py-3 pr-2">{e.product}</td>
+                  <td className="whitespace-nowrap border-b border-gray-100 py-3 pr-2">
                     {trimNumber(e.qty)} {e.unit}
                   </td>
-                  <td className="py-3 pr-2 text-gray-400">{e.payment ?? '--'}</td>
-                  <td className="py-3 text-right font-extrabold text-navy">{peso(e.amount)}</td>
+                  <td className={`border-b border-gray-100 py-3 pr-2 ${e.payment ? 'font-semibold' : 'text-gray-400'}`}>{e.payment ?? '—'}</td>
+                  <td className="border-b border-gray-100 px-3 py-3 text-right font-bold text-gray-900">{peso(e.amount)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-2 flex items-center justify-between rounded-lg bg-gray-100 px-3 py-2.5">
+        <div className="mt-3 flex items-center justify-between rounded-lg bg-gray-100 px-4 py-3">
           <div>
-            <p className="text-[11px] font-extrabold text-gray-800">Today&apos;s Total</p>
+            <p className="text-sm font-extrabold text-gray-900">{date === today ? "Today's Total" : `${formatDayMonth(date)} Total`}</p>
             <p className="text-[9px] font-medium text-gray-500">
-              {todayCount} {todayCount === 1 ? 'sale' : 'sales'} today
+              {date === today ? 'Today' : formatDayMonth(date)} · {shown.length} {shown.length === 1 ? 'sale' : 'sales'}
             </p>
           </div>
-          <p className="text-lg font-extrabold text-navy">{peso(todayTotal)}</p>
+          <p className="text-2xl font-extrabold text-navy">{peso(dayTotal)}</p>
         </div>
       </section>
     </div>

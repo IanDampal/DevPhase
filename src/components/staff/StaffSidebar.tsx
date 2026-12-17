@@ -37,7 +37,7 @@ export default function StaffSidebar() {
         <span className="hidden text-sm font-extrabold leading-tight lg:block">
           EDRMO
           <br />
-          <span className="font-bold text-white/80">| SIMS</span>
+          <span className="font-bold text-white/80">| MIMS</span>
         </span>
       </div>
 

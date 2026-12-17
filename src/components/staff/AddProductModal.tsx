@@ -86,7 +86,7 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="add-product-title" className="text-lg font-extrabold text-navy">
+        <h2 id="add-product-title" className="text-lg font-extrabold text-gray-900">
           Add New Product
         </h2>
         <p className="text-[11px] font-medium text-gray-500">Create a new merchandise or hatchery item variant</p>
@@ -113,7 +113,7 @@ export default function AddProductModal({ hubs, defaultHubId, onClose, onAdded }
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
                     <ArrowUpTrayIcon className="h-4 w-4 text-navy" />
                   </span>
-                  <span className="text-xs font-extrabold text-navy">Upload Product Photo</span>
+                  <span className="text-xs font-extrabold text-gray-800">Upload Product Photo</span>
                   <span className="text-[10px] font-medium text-gray-500">Click to upload or drag &amp; drop</span>
                   <span className="text-[9px] font-medium text-gray-400">PNG or JPG, up to 5 MB</span>
                 </>

@@ -16,9 +16,9 @@ export default function AuthLayout({ children, showBack = false, icon }: AuthLay
   const navigate = useNavigate()
 
   return (
-    <div className="flex min-h-dvh justify-center bg-navy md:h-dvh md:overflow-hidden">
+    <div className="flex min-h-dvh justify-center bg-[#1d1f6b] md:h-dvh md:overflow-hidden">
       {/* On a computer only this middle column scrolls; the sides stay where they are. */}
-      <div className="relative flex min-h-dvh w-full max-w-md flex-col shadow-2xl md:h-dvh md:overflow-y-auto">
+      <div className="relative flex min-h-dvh w-full max-w-md flex-col md:h-dvh md:overflow-y-auto">
         {showBack && (
           <button
             type="button"
@@ -33,8 +33,8 @@ export default function AuthLayout({ children, showBack = false, icon }: AuthLay
         {/* Same height on every page. To lower the white card more, make h-[42dvh] bigger (and max-h / min-h).
             The picture sits at the bottom of this area and is never cropped, so the EDRMO word always shows in full.
             The area has the picture's own background color, so extra space above it blends in. */}
-        <div className="relative h-[42dvh] max-h-[26rem] min-h-56 shrink-0 overflow-hidden bg-[#1d1f6b]">
-          <img src={headerImg} alt="EDRMO" className="absolute inset-0 h-full w-full object-contain object-bottom" />
+        <div className="relative flex h-[42dvh] max-h-[26rem] min-h-56 shrink-0 items-end justify-center overflow-hidden bg-[#1d1f6b]">
+          <img src={headerImg} alt="EDRMO" className="max-h-full max-w-full [clip-path:inset(0_6px_0_6px)]" />
         </div>
 
         <main className="relative -mt-8 flex flex-1 flex-col justify-center rounded-t-[2.5rem] bg-white px-8 pb-8 pt-8">

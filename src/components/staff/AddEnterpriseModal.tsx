@@ -54,10 +54,10 @@ export default function AddEnterpriseModal({ onClose, onAdded }: { onClose: () =
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="add-eesu-title" className="text-lg font-extrabold text-navy">
+        <h2 id="add-eesu-title" className="text-lg font-extrabold text-gray-900">
           Add New EESU Enterprise
         </h2>
-        <p className="mt-0.5 pr-8 text-[11px] font-medium leading-snug text-gray-500">
+        <p className="mt-0.5 pr-8 leading-snug text-[11px] font-medium text-gray-500">
           Add a new income-generating enterprise unit under Economic Enterprise and Services Unit (EESU).
         </p>
 

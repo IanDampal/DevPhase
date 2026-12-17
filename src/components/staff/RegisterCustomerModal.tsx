@@ -52,7 +52,7 @@ export default function RegisterCustomerModal({ onClose, onRegistered }: { onClo
         <h2 id="reg-title" className="text-lg font-extrabold text-gray-900">
           Register Customer
         </h2>
-        <p className="text-[11px] font-medium text-gray-400">Create a customer profile to track yearly purchases and coupon eligibility.</p>
+        <p className="text-[11px] font-medium text-gray-500">Create a customer profile to track yearly purchases and coupon eligibility.</p>
 
         <div className="mt-4 space-y-3">
           <div>

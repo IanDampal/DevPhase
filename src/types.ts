@@ -288,6 +288,7 @@ export interface TransactionResult {
 
 // ---- Harvest sale logging (Hatchery) ----
 export type SimplePayment = 'Cash'
+export type HarvestPayment = 'Cash' | 'Credit' // Credit = sold now, paid later
 
 export interface LogProduct {
   id: number
@@ -303,7 +304,7 @@ export interface HarvestEntry {
   product: string
   qty: number
   unit: string
-  payment?: SimplePayment // old entries may have no payment recorded
+  payment?: HarvestPayment // old entries may have no payment recorded
   amount: number
 }
 
@@ -315,7 +316,7 @@ export interface HarvestInput {
   qty: number
   unit: string
   unitPrice: number
-  payment: SimplePayment
+  payment: HarvestPayment
   reference?: string // e-payment (GCash) reference number, optional
 }
 
@@ -352,7 +353,8 @@ export interface Booking {
   checkOut: string
   qty: number // nights, days or hours (depends on the facility's rate unit)
   fee: number
-  payment: SimplePayment
+  payment: HarvestPayment // Credit = booked now, paid later
+  addOns?: string[] // extra items for the booking, e.g. Chairs
   reference?: string // e-payment (GCash) reference number, optional
 }
 

@@ -119,7 +119,7 @@ export async function getLogProducts(enterpriseId: string): Promise<LogProduct[]
   return db().hatchery.map((i) => ({ id: i.id, name: i.name, unit: i.unit, price: i.price }))
 }
 
-const toEntry = (t: Txn): HarvestEntry => ({ id: t.id, date: t.at.slice(0, 10), customer: t.customer, product: t.lines[0]?.label.split(' · ')[0] ?? t.details, qty: t.qty, unit: t.unit ?? 'kg', payment: t.payment === 'Cash' ? 'Cash' : undefined, amount: t.amount })
+const toEntry = (t: Txn): HarvestEntry => ({ id: t.id, date: t.at.slice(0, 10), customer: t.customer, product: t.lines[0]?.label.split(' · ')[0] ?? t.details, qty: t.qty, unit: t.unit ?? 'kg', payment: t.payment === 'Cash' ? 'Cash' : t.payment === 'Unpaid' ? 'Credit' : undefined, amount: t.amount })
 
 // Later: GET /api/staff/enterprises/:id/harvests?month=YYYY-MM
 export async function getHarvestEntries(enterpriseId: string): Promise<HarvestEntry[]> {
@@ -151,8 +151,8 @@ export async function submitHarvest(input: HarvestInput): Promise<HarvestEntry> 
     unitId: input.enterpriseId,
     customer: input.customer.trim(),
     customerId: who?.id,
-    payment: input.payment,
-    reference: input.reference?.trim() || undefined,
+    payment: input.payment === 'Credit' ? 'Unpaid' : 'Cash',
+    reference: input.payment === 'Cash' ? input.reference?.trim() || undefined : undefined,
     amount,
     kind: 'record',
     details: `${product} · ${input.qty} ${input.unit}`,

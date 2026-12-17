@@ -142,7 +142,7 @@ export default function HatcheryInventory({ openModal, onCloseModal, search, onS
       {removing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && setRemoving(null)}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="rm-ann-title" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 id="rm-ann-title" className="text-base font-extrabold text-navy">
+            <h2 id="rm-ann-title" className="text-lg font-extrabold text-gray-900">
               Remove this announcement?
             </h2>
             <p className="mt-1 text-xs font-medium text-gray-600">

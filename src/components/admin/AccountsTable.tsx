@@ -1,114 +1,101 @@
 /* eslint-disable react-refresh/only-export-components -- these files also export small helpers used elsewhere */
-import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import { formatDMY } from '../../lib/staffFormat'
-import type { AdminAccountRow } from '../../types'
+import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/24/outline'
+import { ACTION_PILL, ROLE_PILL } from '../../lib/audit'
+import type { AuditEntry } from '../../types'
 
-export type AccountSort = 'newest' | 'oldest' | 'name' | 'orders'
-
-export const ACCOUNT_SORTS: { id: AccountSort; label: string }[] = [
-  { id: 'newest', label: 'Newest first' },
-  { id: 'oldest', label: 'Oldest first' },
-  { id: 'name', label: 'Name A-Z' },
-  { id: 'orders', label: 'Most orders' },
-]
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const stampDate = (at: string) => `${MONTHS[Number(at.slice(5, 7)) - 1]} ${Number(at.slice(8, 10))}, ${at.slice(0, 4)}`
+const stampTime = (at: string) => {
+  const h = Number(at.slice(11, 13))
+  return `${String(h % 12 || 12).padStart(2, '0')}:${at.slice(14, 16)} ${h < 12 ? 'AM' : 'PM'} PHT`
+}
 
 export const PAGE_SIZES = [8, 16, 32]
 
-interface AccountsTableProps {
-  rows: AdminAccountRow[] // already filtered and sorted
-  sort: AccountSort
-  onSortChange: (s: AccountSort) => void
-  pageSize: number
-  onPageSizeChange: (n: number) => void
+// 1 2 3 … last, kept short
+function pageList(current: number, pages: number): (number | '…')[] {
+  if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1)
+  const near = [current - 1, current, current + 1].filter((n) => n > 1 && n < pages)
+  const list: (number | '…')[] = [1]
+  if (near[0] > 2) list.push('…')
+  list.push(...near)
+  if (near[near.length - 1] < pages - 1) list.push('…')
+  list.push(pages)
+  return list
+}
+
+interface AuditTableProps {
+  rows: AuditEntry[] // filtered and sorted
+  newestFirst: boolean
+  onToggleOrder: () => void
   page: number
   onPageChange: (n: number) => void
-  onView: (a: AdminAccountRow) => void
-  onManage: (a: AdminAccountRow) => void
-  notice: string
+  pageSize: number
+  onPageSizeChange: (n: number) => void
 }
 
-// The pages to show: 1 2 3 ... last
-function pageList(current: number, pages: number): (number | '…')[] {
-  if (pages <= 5) return Array.from({ length: pages }, (_, i) => i + 1)
-  if (current <= 3) return [1, 2, 3, '…', pages]
-  if (current >= pages - 2) return [1, '…', pages - 2, pages - 1, pages]
-  return [1, '…', current, '…', pages]
-}
-
-export default function AccountsTable({ rows, sort, onSortChange, pageSize, onPageSizeChange, page, onPageChange, onView, onManage, notice }: AccountsTableProps) {
+export default function AuditTable({ rows, newestFirst, onToggleOrder, page, onPageChange, pageSize, onPageSizeChange }: AuditTableProps) {
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pages)
   const start = (current - 1) * pageSize
   const shown = rows.slice(start, start + pageSize)
 
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-[0_4px_4px_rgba(0,0,0,0.15)]" aria-label="Registered accounts">
+    <section className="rounded-2xl bg-white p-4 shadow-[0_4px_4px_rgba(0,0,0,0.15)]" aria-label="Activity history">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-extrabold text-navy">Registered Accounts</h2>
-          <p className="text-[9px] font-medium text-gray-500">A complete directory of account profiles and verification status.</p>
+          <h2 className="text-base font-extrabold text-navy">Activity history</h2>
+          <p className="text-[9px] font-medium text-gray-500">A chronological record of actions performed in EDRMO-MIMS.</p>
         </div>
-        <label className="relative">
-          <span className="sr-only">Sort accounts</span>
-          <select value={sort} onChange={(e) => onSortChange(e.target.value as AccountSort)} className="h-8 appearance-none rounded-full bg-gray-100 pl-3 pr-7 text-[10px] font-bold text-gray-700 outline-none focus:ring-2 focus:ring-brand">
-            {ACCOUNT_SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-500" />
-        </label>
+        <div className="text-right">
+          <p className="text-[10px] font-bold text-gray-700">{rows.length.toLocaleString()} events</p>
+          <button type="button" onClick={onToggleOrder} className="mt-0.5 flex items-center gap-1 text-[9px] font-semibold text-gray-500 hover:text-gray-800">
+            {newestFirst ? 'Newest first' : 'Oldest first'}
+            {newestFirst ? <ArrowDownIcon className="h-2.5 w-2.5" /> : <ArrowUpIcon className="h-2.5 w-2.5" />}
+          </button>
+        </div>
       </div>
 
-      {notice && (
-        <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-700">
-          {notice}
-        </p>
-      )}
-
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[48rem] text-left text-[10px]">
+        <table className="w-full min-w-[52rem] text-left text-[10px]">
           <thead>
             <tr className="border-b border-gray-200 text-[8px] font-bold uppercase text-gray-500">
-              <th className="py-2 pr-3 font-bold">Account ID</th>
-              <th className="px-3 py-2 font-bold">Full name</th>
-              <th className="px-3 py-2 font-bold">Email address</th>
-              <th className="px-3 py-2 font-bold">Verification</th>
-              <th className="px-3 py-2 font-bold">Orders / Activity</th>
-              <th className="px-3 py-2 font-bold">Registration date</th>
-              <th className="py-2 pl-3 text-right font-bold">Actions</th>
+              <th className="py-2 pr-3 font-bold">Timestamp</th>
+              <th className="px-3 py-2 font-bold">User</th>
+              <th className="px-3 py-2 font-bold">Role</th>
+              <th className="px-3 py-2 font-bold">Action type</th>
+              <th className="px-3 py-2 font-bold">Module</th>
+              <th className="py-2 pl-3 font-bold">Record / Details</th>
             </tr>
           </thead>
           <tbody>
-            {shown.map((a) => (
-              <tr key={a.id} className="border-b border-gray-100 last:border-0">
-                <td className="py-2.5 pr-3 font-bold text-gray-800">{a.id}</td>
-                <td className="px-3 py-2.5 font-semibold text-gray-800">{a.name}</td>
-                <td className="px-3 py-2.5 font-medium text-gray-600">{a.email}</td>
+            {shown.map((e) => (
+              <tr key={e.id} className="border-b border-gray-100 align-top last:border-0">
+                <td className="py-2.5 pr-3">
+                  <span className="block font-semibold text-gray-800">{stampDate(e.at)}</span>
+                  <span className="block text-[8px] text-gray-400">{stampTime(e.at)}</span>
+                </td>
                 <td className="px-3 py-2.5">
-                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-[9px] font-bold ${a.verification === 'Registered' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{a.verification}</span>
+                  <span className="block font-bold text-gray-800">{e.user}</span>
+                  <span className="block text-[8px] text-gray-400">{e.username}</span>
                 </td>
-                <td className="px-3 py-2.5 font-medium text-gray-700">
-                  {a.orders} {a.orders === 1 ? 'order' : 'orders'}
+                <td className="px-3 py-2.5">
+                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-[9px] font-bold ${ROLE_PILL[e.role]}`}>{e.role}</span>
                 </td>
-                <td className="px-3 py-2.5 text-gray-700">{formatDMY(a.registeredAt)}</td>
+                <td className="px-3 py-2.5">
+                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-[9px] font-bold ${ACTION_PILL[e.action]}`}>{e.action === 'Signed in' ? 'Signed in' : e.action}</span>
+                </td>
+                <td className="px-3 py-2.5 font-semibold text-gray-700">{e.module}</td>
                 <td className="py-2.5 pl-3">
-                  <span className="flex items-center justify-end gap-1">
-                    <button type="button" onClick={() => onView(a)} aria-label={`View ${a.name}`} className="rounded-full px-2.5 py-1 font-bold text-navy hover:bg-gray-100">
-                      View
-                    </button>
-                    <button type="button" onClick={() => onManage(a)} aria-label={`Manage ${a.name}`} className="rounded-full px-2.5 py-1 font-bold text-gray-600 hover:bg-gray-100">
-                      Manage
-                    </button>
-                  </span>
+                  <span className="block font-bold text-gray-800">{e.recordId}</span>
+                  <span className="block max-w-[22rem] text-[9px] font-medium text-gray-500">{e.details}</span>
                 </td>
               </tr>
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-10 text-center font-semibold text-gray-500">
-                  No accounts match.
+                <td colSpan={6} className="py-10 text-center font-semibold text-gray-500">
+                  No events match.
                 </td>
               </tr>
             )}
@@ -117,26 +104,27 @@ export default function AccountsTable({ rows, sort, onSortChange, pageSize, onPa
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[9px] font-semibold text-gray-500">
-        <span>{rows.length === 0 ? 'Showing 0 accounts' : `Showing ${start + 1}-${Math.min(start + pageSize, rows.length)} of ${rows.length} accounts`}</span>
-        <div className="flex flex-wrap items-center gap-3">
+        <span>{rows.length === 0 ? 'Showing 0 events' : `Showing ${start + 1}-${Math.min(start + pageSize, rows.length)} of ${rows.length.toLocaleString()} events`}</span>
+        <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-1.5">
-            <span className="sr-only">Rows per page</span>
-            <select value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="h-6 rounded-full bg-gray-100 px-2 text-[9px] font-bold text-gray-700 outline-none focus:ring-2 focus:ring-brand">
+            Rows per page:
+            <select value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="rounded-md bg-gray-100 px-1.5 py-0.5 font-bold text-gray-700 outline-none">
               {PAGE_SIZES.map((n) => (
-                <option key={n} value={n}>
-                  {n} per page
-                </option>
+                <option key={n}>{n}</option>
               ))}
             </select>
           </label>
           <nav className="flex items-center gap-1" aria-label="Pages">
+            <button type="button" disabled={current <= 1} onClick={() => onPageChange(current - 1)} className="rounded-full px-2.5 py-1 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent">
+              Previous
+            </button>
             {pageList(current, pages).map((n, i) =>
               n === '…' ? (
-                <span key={`gap-${i}`} className="px-1 text-gray-400">
+                <span key={`gap${i}`} className="px-1">
                   …
                 </span>
               ) : (
-                <button key={n} type="button" aria-current={n === current ? 'page' : undefined} onClick={() => onPageChange(n)} className={`h-6 w-6 rounded-full font-bold ${n === current ? 'bg-navy text-white' : 'hover:bg-gray-100'}`}>
+                <button key={n} type="button" aria-current={n === current ? 'page' : undefined} onClick={() => onPageChange(n)} className={`h-6 min-w-6 rounded-full px-1.5 font-bold ${n === current ? 'bg-navy text-white' : 'hover:bg-gray-100'}`}>
                   {n}
                 </button>
               ),

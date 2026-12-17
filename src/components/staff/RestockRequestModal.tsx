@@ -76,10 +76,10 @@ export default function RestockRequestModal({ item: initial, choices, onClose, o
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="restock-title" className="text-lg font-extrabold text-navy">
+        <h2 id="restock-title" className="text-lg font-extrabold text-gray-900">
           Request Stock Replenishment
         </h2>
-        <p className="text-xs font-medium text-gray-500">Create a restock request for your university storefront.</p>
+        <p className="text-[11px] font-medium text-gray-500">Create a restock request for your university storefront.</p>
 
         {choices && choices.length > 1 && (
           <label className="mt-4 block text-xs font-extrabold text-gray-800">

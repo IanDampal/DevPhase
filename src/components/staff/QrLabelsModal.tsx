@@ -122,7 +122,7 @@ export default function QrLabelsModal({ variants, onClose, onPrinted }: QrLabels
           <button type="button" onClick={onClose} aria-label="Close" className="absolute right-5 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
             <XMarkIcon className="h-4 w-4" />
           </button>
-          <h2 id="qr-title" className="text-lg font-extrabold text-navy">
+          <h2 id="qr-title" className="text-lg font-extrabold text-gray-900">
             Generate QR Labels
           </h2>
           <p className="text-[11px] font-medium text-gray-500">Select variants and set label quantities for batch printing</p>
@@ -189,7 +189,7 @@ export default function QrLabelsModal({ variants, onClose, onPrinted }: QrLabels
 
           <div className="mt-3 grid grid-cols-[8.5rem_1fr] gap-4">
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-2">
-              <p className="text-[10px] font-extrabold text-navy">Label preview</p>
+              <p className="text-[10px] font-extrabold text-gray-800">Label preview</p>
               <div className="mt-1.5 flex min-h-24 flex-col items-center justify-center rounded-md bg-white p-2 text-center shadow-sm">
                 {preview ? (
                   <>

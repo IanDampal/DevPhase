@@ -61,14 +61,14 @@ export default function HatcheryStockModal({ item, onClose, onSaved }: { item: H
         </button>
 
         <span className="inline-block rounded-full bg-[#eef0fa] px-3 py-1 text-[10px] font-extrabold text-navy">{item.code}</span>
-        <h2 id="hatch-stock-title" className="mt-2 text-xl font-extrabold text-gray-900">
+        <h2 id="hatch-stock-title" className="mt-2 text-lg font-extrabold text-gray-900">
           Update Hatchery Stock
         </h2>
         <p className="mt-1 text-[11px] font-semibold text-gray-700">
           {item.name} • Current Stock: {item.stock} {item.unit} • ₱{peso} / {item.unit}
         </p>
 
-        <p className="mt-4 text-[11px] font-extrabold text-navy">Movement Type</p>
+        <p className="mt-4 text-[11px] font-extrabold text-gray-800">Movement Type</p>
         <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Movement type">
           {TYPES.map((t) => (
             <button key={t.value} type="button" aria-pressed={type === t.value} onClick={() => setType(t.value)} className={`flex min-h-10 items-center justify-center rounded-lg px-2 py-2 text-center text-[10px] font-bold leading-tight transition ${type === t.value ? 'bg-navy text-white' : 'bg-[#eef0fa] text-gray-700 hover:bg-[#e3e6f6]'}`}>

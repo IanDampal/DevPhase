@@ -47,10 +47,10 @@ export default function ExportRestockModal({ rows, unitTitle, seasonName, season
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
           <XMarkIcon className="h-4 w-4" />
         </button>
-        <h2 id="ero-title" className="pr-8 text-base font-extrabold text-navy">
+        <h2 id="ero-title" className="pr-8 text-lg font-extrabold text-gray-900">
           Export Restock Order (PDF)
         </h2>
-        <p className="text-[10px] font-medium text-gray-500">Review and download official seasonal replenishment requisition.</p>
+        <p className="text-[11px] font-medium text-gray-500">Review and download official seasonal replenishment requisition.</p>
 
         <div role="group" aria-label="What to include" className="mt-3 flex flex-wrap gap-2">
           {tabs.map((t) => (

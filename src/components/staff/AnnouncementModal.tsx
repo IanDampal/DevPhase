@@ -64,7 +64,7 @@ export default function AnnouncementModal({ items, editing, onClose, onSaved }: 
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="ann-title" className="text-lg font-extrabold text-navy">
+        <h2 id="ann-title" className="text-lg font-extrabold text-gray-900">
           {editing ? 'Edit Harvest Announcement' : 'Post Harvest Announcement'}
         </h2>
         <p className="mt-0.5 pr-8 text-[11px] font-medium text-gray-500">Schedule an upcoming harvest date to notify buyers.</p>

@@ -54,10 +54,10 @@ export default function AddLodgingUnitModal({ section, onClose, onAdded }: { sec
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="add-unit-title" className="text-lg font-extrabold text-navy">
+        <h2 id="add-unit-title" className="text-lg font-extrabold text-gray-900">
           Add New Lodging / Service Unit
         </h2>
-        <p className="mt-0.5 pr-8 text-[11px] font-medium leading-snug text-gray-500">Add a new sub-unit pill under {section.name}.</p>
+        <p className="mt-0.5 pr-8 leading-snug text-[11px] font-medium text-gray-500">Add a new sub-unit pill under {section.name}.</p>
 
         <label htmlFor="unit-name" className="mt-4 block text-[11px] font-extrabold text-gray-800">
           Unit / Category Name

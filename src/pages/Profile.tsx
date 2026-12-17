@@ -107,7 +107,7 @@ export default function Profile() {
       </button>
 
       <footer className="mt-5 text-center">
-        <p className="text-[11px] font-extrabold text-navy">EDRMO-SIMS</p>
+        <p className="text-[11px] font-extrabold text-navy">EDRMO-MIMS</p>
         <p className="text-[11px] font-semibold text-gray-500">Your campus. Your identity.</p>
       </footer>
     </div>

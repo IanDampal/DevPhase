@@ -50,10 +50,10 @@ export default function AddHatcheryItemModal({ onClose, onAdded }: { onClose: ()
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="add-hatch-title" className="text-lg font-extrabold text-navy">
+        <h2 id="add-hatch-title" className="text-lg font-extrabold text-gray-900">
           Add Hatchery Product
         </h2>
-        <p className="mt-0.5 pr-8 text-[11px] font-medium leading-snug text-gray-500">Add a new hatchery item and set its initial stock available for sale.</p>
+        <p className="mt-0.5 pr-8 leading-snug text-[11px] font-medium text-gray-500">Add a new hatchery item and set its initial stock available for sale.</p>
 
         <label htmlFor="hi-name" className="mt-4 block text-[11px] font-extrabold text-gray-800">
           Item Name

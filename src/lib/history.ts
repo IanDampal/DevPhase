@@ -11,7 +11,7 @@ export function matchesUnit(t: Pick<HistoryTransaction, 'group' | 'unitId'>, f: 
 // Plain-text copy of a receipt / record, used by the Download button. (The real backend would give a PDF.)
 export function receiptText(t: HistoryTransaction, date: string, time: string, peso: (n: number) => string) {
   const lines = [
-    `EDRMO SIMS - ${t.kind === 'receipt' ? 'RECEIPT' : 'RECORD'} ${t.id}`,
+    `EDRMO MIMS - ${t.kind === 'receipt' ? 'RECEIPT' : 'RECORD'} ${t.id}`,
     `Unit: ${t.unitName}`,
     `Date: ${date} ${time}`,
     t.customer ? `Customer: ${t.customer}` : '',

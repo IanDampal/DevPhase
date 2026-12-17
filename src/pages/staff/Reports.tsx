@@ -145,7 +145,7 @@ export default function Reports() {
 
       <div id="report-print" className="space-y-4">
         <style>{PRINT_CSS}</style>
-        <p className="hidden text-sm font-extrabold text-gray-900 print:block">EDRMO SIMS — Reports &amp; Turnover Generation</p>
+        <p className="hidden text-sm font-extrabold text-gray-900 print:block">EDRMO MIMS — Reports &amp; Turnover Generation</p>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat label="Total Revenue" value={loading ? '--' : peso(t.total)} note={loading ? ' ' : `${t.transactions.toLocaleString()} transactions · ${unitText}`} />

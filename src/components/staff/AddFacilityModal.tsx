@@ -81,10 +81,10 @@ export default function AddFacilityModal({ section, onClose, onAdded }: { sectio
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="add-facility-title" className="text-lg font-extrabold text-navy">
+        <h2 id="add-facility-title" className="text-lg font-extrabold text-gray-900">
           Add New Facility
         </h2>
-        <p className="mt-0.5 pr-8 text-[11px] font-medium leading-snug text-gray-500">Add a new venue or facility pill to {section.name}.</p>
+        <p className="mt-0.5 pr-8 leading-snug text-[11px] font-medium text-gray-500">Add a new venue or facility pill to {section.name}.</p>
 
         <label htmlFor="facility-name" className="mt-4 block text-[11px] font-extrabold text-gray-800">
           Facility / Building Name

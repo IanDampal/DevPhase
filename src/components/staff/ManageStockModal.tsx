@@ -103,10 +103,10 @@ export default function ManageStockModal({ variant, onClose, onSaved }: ManageSt
           <XMarkIcon className="h-4 w-4" />
         </button>
 
-        <h2 id="manage-title" className="text-lg font-extrabold text-navy">
+        <h2 id="manage-title" className="text-lg font-extrabold text-gray-900">
           Manage Stock
         </h2>
-        <p className="pr-8 text-[10px] font-medium text-gray-500">Adjust current inventory count, reorder threshold, or unit price.</p>
+        <p className="pr-8 text-[11px] font-medium text-gray-500">Adjust current inventory count, reorder threshold, or unit price.</p>
 
         <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#eef0fa] p-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
@@ -165,7 +165,7 @@ export default function ManageStockModal({ variant, onClose, onSaved }: ManageSt
 
         {type === 'in' && (
           <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3.5">
-            <p className="text-[11px] font-extrabold text-navy">Supplier Delivery Details (Stock-In Receipt)</p>
+            <p className="text-[11px] font-extrabold text-gray-800">Supplier Delivery Details (Stock-In Receipt)</p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="ms-supplier" className={labelClass}>

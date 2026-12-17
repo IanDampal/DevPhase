@@ -29,7 +29,7 @@ export default function ConfirmDeleteModal({ message, onCancel, onConfirm }: { m
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
           <ExclamationTriangleIcon className="h-6 w-6" />
         </span>
-        <h2 id="cd-title" className="mt-3 text-base font-extrabold text-gray-900">
+        <h2 id="cd-title" className="mt-3 text-lg font-extrabold text-gray-900">
           Delete this item?
         </h2>
         <p id="cd-text" className="mt-1 text-[11px] font-medium text-gray-500">
