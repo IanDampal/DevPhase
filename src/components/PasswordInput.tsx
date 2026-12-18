@@ -23,6 +23,7 @@ export default function PasswordInput({
     <div className="relative">
       <input
         id={id}
+        name={id ?? (autoComplete === 'new-password' ? 'new-password' : 'password')}
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}

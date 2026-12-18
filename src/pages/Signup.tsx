@@ -41,13 +41,12 @@ export default function Signup() {
       <p className="mt-1 text-center text-sm font-bold text-gold">Please enter your details!</p>
 
 
-
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First Name" autoComplete="given-name" className={inputClass} />
-          <input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last Name" autoComplete="family-name" className={inputClass} />
+          <input id="first-name" name="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First Name" autoComplete="given-name" className={inputClass} />
+          <input id="last-name" name="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last Name" autoComplete="family-name" className={inputClass} />
         </div>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email Address" autoComplete="email" className={inputClass} />
+        <input type="email" id="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email Address" autoComplete="email" className={inputClass} />
         <PasswordInput value={password} onChange={setPassword} placeholder="Password" autoComplete="new-password" />
         <PasswordInput value={confirm} onChange={setConfirm} placeholder="Confirm Password" autoComplete="new-password" />
 

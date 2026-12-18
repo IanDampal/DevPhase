@@ -48,6 +48,8 @@ export default function ForgotPassword() {
       <form onSubmit={handleSubmit} className="mt-10 space-y-5">
         <input
           type="email"
+          id="email"
+          name="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email Address"

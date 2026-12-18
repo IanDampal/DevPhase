@@ -81,6 +81,8 @@ export default function StaffLogin() {
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <input
               type="email"
+              id="email"
+              name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email Address"
